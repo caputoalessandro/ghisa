@@ -129,6 +129,7 @@ main{flex:1;padding:16px max(16px,env(safe-area-inset-left)) 20px;display:flex;f
 .tinted .spark circle{fill:#111!important;stroke:#fff}
 .gtop{border-top:8px solid var(--gc)}
 .sets{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lastsets{display:flex;flex-direction:column;gap:4px;font-size:14px}.lastsets .row{gap:8px;flex-wrap:wrap}
 .sdots{display:flex;gap:5px;flex:1;min-width:0;flex-wrap:wrap}
 .sdots i{width:22px;height:22px;border:2px solid var(--line);border-radius:0;display:grid;place-items:center}
 .sdots i.on{background:var(--good);color:var(--good-ink)}
@@ -1378,7 +1379,9 @@ function vEx(id){
     pastBanner()+'<label class="field"><span class="label" style="color:var(--muted)">'+t("dayL")+'</span><input id="ldate" type="date" max="'+today()+'" value="'+td+'"></label>'+
     painNote+tipsHtml(f, ls)+
     '<section class="logcard gtop" style="--gc:'+gColor(f.g)+'">'+setsRow+
-      (prev?'<div class="row" style="font-size:14px;flex-wrap:wrap;gap:8px"><span class="muted">'+t("lastTimeC")+'</span><span class="mono" style="font-weight:700">'+fmtNum(prev.kg)+' kg × '+prev.reps+' reps</span>'+(prev.scarse?'<span class="tag scarse">'+t("barely")+'</span>':'')+'</div>':'')+
+      (prev?'<div class="lastsets"><span class="muted">'+t("lastTimeC")+' <b>'+esc(dayLabel(prev.date))+'</b></span>'+ls.filter(function(l){ return l.date===prev.date; }).map(function(l,i){
+        return '<div class="row"><span class="mono muted" style="width:18px">'+(i+1)+'</span><span class="mono" style="font-weight:700">'+fmtNum(l.kg)+' kg × '+l.reps+' reps</span>'+(l.scarse?'<span class="tag scarse">'+t("barely")+'</span>':'')+'</div>';
+      }).join("")+'</div>':'')+
       '<div><label class="label" for="kg" style="color:var(--muted)">'+t("weightStep")+'</label><div class="step">'+
         '<button data-act="kg" data-d="-1.25" aria-label="'+t("remKg")+'">'+I.minus+'</button><input id="kg" inputmode="decimal" value="'+fmtNum(dr.kg)+'"><span class="unit">kg</span>'+
         '<button data-act="kg" data-d="1.25" aria-label="'+t("addKg")+'">'+I.plus+'</button></div></div>'+
