@@ -101,6 +101,8 @@ main{flex:1;padding:16px max(16px,env(safe-area-inset-left)) 20px;display:flex;f
 .gnew{min-height:84px;flex-direction:column;border-radius:0}
 
 .list{display:flex;flex-direction:column;gap:10px}
+.mvhead{display:flex;align-items:center;gap:8px;margin:8px 2px -2px}.list .mvhead:first-child{margin-top:0}
+.mvhead i{width:12px;height:12px;border:2px solid var(--line);flex:none}.mvhead .label{color:var(--muted)}.mvhead .grow{border-top:2px dashed var(--line);opacity:.35}
 .erow{display:flex;align-items:center;gap:12px;background:var(--surface);border:var(--bw) solid var(--line);border-radius:0;box-shadow:var(--sh);padding:9px 12px;min-height:58px;text-decoration:none;color:inherit}
 .tick{width:30px;height:30px;font-family:var(--f-mono);font-weight:700;font-size:11.5px;flex:none;border:var(--bw) solid var(--line);border-radius:0;display:grid;place-items:center}
 .erow.done .tick{background:var(--good);color:var(--good-ink)}
@@ -365,7 +367,7 @@ en: {
   ex1:"{0} exercise", exN:"{0} exercises", gymLog:"Gym log", thisWeek:"{0} this week", niceWork:"Nice work today!", yourGroups:"Your groups", newGroup:"New group",
   todaySets:"Today · {0} of {1} sets", lastTime:"Last time · {0}", noSetsYet:"No sets yet · {0} sets", barely:"barely",
   todayDay:"Today · {0}", allDone:"All done!", toGo:"{0} to go!", letsGo:"Let's go!", noExYet:"No exercises yet. Add one below.", addEx:"Add exercise",
-  gColorL:"Color", gColorAria:"Group color", renGroup:"Rename group", delGroup:"Delete group", done:"Done", nOfM:"{0} of {1}",
+  gColorL:"Color", moveL:"Movement", mvOther:"Other", gColorAria:"Group color", renGroup:"Rename group", delGroup:"Delete group", done:"Done", nOfM:"{0} of {1}",
   sets:"Sets", setsDoneAria:"{0} of {1} sets done", setsGoal:"Sets goal", oneLess:"One set less", oneMore:"One set more", goal:"goal {0}",
   saveSet:"Save set {0}/{1}", extraSet:"Extra set", todaysSets:"Today's sets", delSet:"Delete set", lastTimeC:"Last time:",
   weightStep:"Weight · step 1.25 kg", remKg:"Remove 1.25 kg", addKg:"Add 1.25 kg", reps:"Reps", repLess:"One rep less", repMore:"One rep more",
@@ -430,7 +432,7 @@ it: {
   ex1:"{0} esercizio", exN:"{0} esercizi", gymLog:"Diario palestra", thisWeek:"{0} in settimana", niceWork:"Ottimo lavoro oggi!", yourGroups:"I tuoi gruppi", newGroup:"Nuovo gruppo",
   todaySets:"Oggi · {0} di {1} serie", lastTime:"L'ultima volta · {0}", noSetsYet:"Ancora nessuna serie · {0} serie", barely:"scarse",
   todayDay:"Oggi · {0}", allDone:"Tutto fatto!", toGo:"Ne mancano {0}!", letsGo:"Si parte!", noExYet:"Ancora nessun esercizio. Aggiungine uno qui sotto.", addEx:"Aggiungi esercizio",
-  gColorL:"Colore", gColorAria:"Colore del gruppo", renGroup:"Rinomina gruppo", delGroup:"Elimina gruppo", done:"Fatto", nOfM:"{0} di {1}",
+  gColorL:"Colore", moveL:"Movimento", mvOther:"Altro", gColorAria:"Colore del gruppo", renGroup:"Rinomina gruppo", delGroup:"Elimina gruppo", done:"Fatto", nOfM:"{0} di {1}",
   sets:"Serie", setsDoneAria:"{0} di {1} serie fatte", setsGoal:"Obiettivo serie", oneLess:"Una serie in meno", oneMore:"Una serie in più", goal:"obiettivo {0}",
   saveSet:"Salva serie {0}/{1}", extraSet:"Serie extra", todaysSets:"Serie di oggi", delSet:"Elimina serie", lastTimeC:"L'ultima volta:",
   weightStep:"Peso · passo 1,25 kg", remKg:"Togli 1,25 kg", addKg:"Aggiungi 1,25 kg", reps:"Ripetizioni", repLess:"Una ripetizione in meno", repMore:"Una ripetizione in più",
@@ -575,6 +577,41 @@ function grpOf(g){
 }
 /* nome scritto a mano uguale a un esercizio del catalogo (in una delle due lingue) */
 function autoLib(name){ var n = norm(name); for (var i=0;i<LIB.length;i++) if (norm(LIB[i][1])===n || norm(LIB[i][2])===n) return LIB[i][0]; return null; }
+/* movimenti principali dentro un gruppo (Spalle: spinte / alzate…); i gruppi non elencati restano interi */
+var MOVES = {
+  shoulders:[["press","Presses","Spinte"],["lateral","Lateral raises","Alzate laterali"]],
+  chest:[["flat","Flat","Piano"],["incline","Incline","Inclinato"]],
+  back:[["row","Rows","Remate"],["pull","Pulls","Pull"]]
+};
+function movesOf(g){ var k = grpOf(g); return k && MOVES[k] ? MOVES[k].concat([["other","Other","Altro"]]) : null; }
+function mvName(m){ return m[LANG==="it"?2:1]; }
+function autoMove(ex, k){
+  var c = ex.lib && LIBM[ex.lib] ? LIBM[ex.lib][3] : null, n = norm(ex.name);
+  if (k==="shoulders"){
+    if (c==="ohp" || (!c && /(military|shoulderpress|lento|overheadpress|arnold|spint)/.test(n))) return "press";
+    if (c==="lateral" || c==="front" || (!c && /(lateral|alzat|raise|cavo|cable|manubr|dumbbell)/.test(n))) return "lateral";
+    if (!c && /(macchina|machine|press)/.test(n)) return "press";
+    return "other";
+  }
+  if (k==="chest") return (c ? c==="incline" || ex.lib==="chestpress_inc" : /inclin/.test(n)) ? "incline" : "flat";
+  if (k==="back"){
+    if (c==="row" || (!c && /(rematore|remat|row|raw|pulley|seated|tbar)/.test(n))) return "row";
+    if (c==="pull" || ex.lib==="pullover" || (!c && /(pull|lat|trazion|chin)/.test(n))) return "pull";
+    return "other";
+  }
+  return null;
+}
+function moveOf(ex, g){
+  var ms = movesOf(g); if (!ms) return null;
+  if (ex.mv && ms.some(function(m){ return m[0]===ex.mv; })) return ex.mv;
+  return autoMove(ex, grpOf(g));
+}
+/* esercizi del gruppo raggruppati per movimento, nell'ordine dei movimenti; senza movimenti un solo blocco */
+function byMove(g){
+  var ms = movesOf(g); if (!ms) return [{m:null, list:g.exercises}];
+  return ms.map(function(m){ return {m:m, list:g.exercises.filter(function(ex){ return moveOf(ex,g)===m[0]; })}; }).filter(function(b){ return b.list.length; });
+}
+function mvHead(m, g, extra){ return m ? '<div class="mvhead"><i style="background:'+gColor(g)+'"></i><span class="label">'+esc(mvName(m))+'</span>'+(extra||"")+'<span class="grow"></span></div>' : ""; }
 
 /* l'ordine conta: le regole più specifiche vengono prima */
 var EXCAT = [
@@ -1208,7 +1245,7 @@ function backupCard(){
 function vGroup(id){
   var g = findGroup(id); if (!g) return vHome();
   var td = logDay(), done = 0, n = g.exercises.length;
-  var rows = g.exercises.map(function(ex){
+  function row(ex){
     var ls = logsOf(ex.id), todays = ls.filter(function(l){return l.date===td;});
     var goal = setsGoal(ex), isDone = todays.length>=goal; if (isDone) done++;
     var ref = isDone ? todays[todays.length-1] : ls[ls.length-1];
@@ -1219,6 +1256,10 @@ function vGroup(id){
     return '<a class="erow'+(isDone?" done":todays.length?" part":"")+'" href="#/e/'+ex.id+'"><span class="tick">'+(isDone?I.check:todays.length?todays.length+"/"+goal:"")+'</span>'+
       '<span class="grow"><span class="ename" style="display:block">'+esc(ex.name)+'</span><span class="esub">'+esc(sub)+'</span></span>'+
       (ref?'<span class="eval"><b>'+fmtNum(ref.kg)+' kg</b><span>× '+ref.reps+' reps</span></span>':'')+'</a>';
+  }
+  var rows = byMove(g).map(function(b){
+    var dn = b.list.filter(function(ex){ return S.logs.filter(function(l){ return l.exId===ex.id && l.date===td; }).length>=setsGoal(ex); }).length;
+    return mvHead(b.m, g, '<span class="mono muted" style="font-size:12px">'+dn+'/'+b.list.length+'</span>')+b.list.map(row).join("");
   }).join("");
   var pct = n? Math.round(done/n*100):0;
   return '<main>'+topBack("#/",'<span class="dot" style="width:18px;height:18px;background:'+gColor(g)+'"></span>')+pastBanner()+
@@ -1285,6 +1326,11 @@ function vPick(gid, exId){
 }
 
 /* dolori segnalati di recente su questo esercizio */
+function mvPicker(f){
+  var ms = movesOf(f.g); if (!ms) return "";
+  var cur = moveOf(f.ex, f.g);
+  return '<section class="opt"><h2 class="title-m">'+t("moveL")+'</h2>'+pseg("mv", cur, ms.map(function(m){ return [m[0], esc(mvName(m))]; })).replace(/data-act="mv"/g, 'data-act="mv" data-id="'+f.ex.id+'"')+'</section>';
+}
 function recentPains(exId){ var from = daysAgo(21); return (S.pains||[]).filter(function(p){ return p.exId===exId && p.date>=from; }).sort(function(a,b){ return b.t-a.t; }); }
 
 function vEx(id){
@@ -1319,7 +1365,7 @@ function vEx(id){
       '<div class="seg"><button data-act="clean" aria-pressed="'+!dr.scarse+'">'+t("clean")+'</button><button class="sc" data-act="scarse" aria-pressed="'+dr.scarse+'">'+(dr.scarse?I.checkInk:"")+t("barelyB")+'</button></div>'+
       '<button class="btn btn-accent" data-act="saveLog" data-id="'+id+'"><span>'+saveLbl+' · '+fmtNum(dr.kg)+' kg × '+dr.reps+' reps</span></button>'+
     '</section>'+(LOGDATE ? "" : timerHtml())+todayHtml+
-    '<a class="btn btn-plain btn-nurse" href="#/pain/'+id+'">'+bell("nurse",44)+t("painQ")+'</a>'+
+    '<a class="btn btn-plain btn-nurse" href="#/pain/'+id+'">'+bell("nurse",44)+t("painQ")+'</a>'+mvPicker(f)+
     '<div class="links"><button class="btn btn-plain" data-act="renEx" data-id="'+id+'">'+t("rename")+'</button><button class="btn btn-plain" data-act="delEx" data-id="'+id+'">'+t("delEx")+'</button></div>'+
     '</main>';
 }
@@ -1507,13 +1553,14 @@ function vProg(){
 }
 function vProgGroup(id){
   var g = findGroup(id); if (!g) return vProg();
-  var rows = g.exercises.map(function(ex){
+  function row(ex){
     var s = series(ex.id, P.m, P.r);
     if (!s.length) return '<div class="erow" style="opacity:.7"><span class="grow"><span class="ename" style="display:block">'+esc(ex.name)+'</span><span class="esub">'+t("noSetsPeriod")+'</span></span></div>';
     var last = s[s.length-1];
     return '<a class="erow done" href="#/p/e/'+ex.id+'"><span class="grow" style="display:flex;flex-direction:column;gap:3px"><span class="ename">'+esc(ex.name)+'</span>'+
       '<span class="row" style="gap:6px;flex-wrap:wrap">'+trendTag(trendOf(s))+'<span class="mono muted" style="font-size:12px">'+esc(pLabel(last,P.m))+'</span></span></span><span class="spark-wrap">'+spark(s)+'</span></a>';
-  }).join("");
+  }
+  var rows = byMove(g).map(function(b){ return mvHead(b.m, g)+b.list.map(row).join(""); }).join("");
   return '<main>'+topBack("#/p",'<span class="dot" style="width:18px;height:18px;background:'+gColor(g)+'"></span>')+
     '<div><span class="label">'+esc(t("progressOf", t(METRICS[P.m].label)))+'</span><h1 class="title-xl">'+esc(g.name)+'</h1></div>'+metricSeg()+rangeSeg()+
     '<div class="list">'+(rows||'<div class="empty">'+t("noExYet2")+'</div>')+'</div></main>'+navBar("prog");
@@ -1808,6 +1855,7 @@ app.addEventListener("click", function(e){
     rerender(true); }
   else if (act==="backToday"){ LOGDATE = null; rerender(true); }
   else if (act==="addToDay"){ var dd = b.getAttribute("data-v"); LOGDATE = dd===today() ? null : dd; go("#/d/"+dd+"/add"); }
+  else if (act==="mv"){ var fm = findEx(id); readDraft(); fm.ex.mv = b.getAttribute("data-v"); save(); rerender(true); }
   else if (act==="gcolor"){ findGroup(id).c = b.getAttribute("data-v"); save(); rerender(true); }
   else if (act==="sgoal"){ var fx = findEx(id); readDraft(); fx.ex.sets = Math.max(1, Math.min(10, setsGoal(fx.ex)+parseInt(b.getAttribute("data-d"),10))); save(); rerender(true); }
   else if (act==="clean" || act==="scarse"){ d = readDraft(); d.scarse = act==="scarse"; rerender(true); }
