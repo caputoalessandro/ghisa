@@ -585,7 +585,8 @@ function autoLib(name){ var n = norm(name); for (var i=0;i<LIB.length;i++) if (n
 var MOVES = {
   shoulders:[["press","Presses","Spinte"],["lateral","Lateral raises","Alzate laterali"]],
   chest:[["flat","Flat","Piano"],["incline","Incline","Inclinato"]],
-  back:[["row","Rows","Remate"],["pull","Pulls","Pull"]]
+  back:[["row","Rows","Remate"],["pull","Pulls","Pull"]],
+  biceps:[["behind","Arm behind","Braccio dietro"],["front","Arm in front","Braccio avanti"],["side","Arm at side","Braccio al fianco"]]
 };
 function movesOf(g){ var k = grpOf(g); return k && MOVES[k] ? MOVES[k].concat([["other","Other","Altro"]]) : null; }
 function mvName(m){ return m[LANG==="it"?2:1]; }
@@ -602,6 +603,11 @@ function autoMove(ex, k){
     if (c==="row" || (!c && /(rematore|remat|row|raw|pulley|seated|tbar)/.test(n))) return "row";
     if (c==="pull" || ex.lib==="pullover" || (!c && /(pull|lat|trazion|chin)/.test(n))) return "pull";
     return "other";
+  }
+  if (k==="biceps"){
+    if (c==="inclinecurl" || (!c && (/(bayes|drag|dietro|behind)/.test(n) || (/curl/.test(n) && /inclin/.test(n))))) return "behind";
+    if (c==="preacher" || ex.lib==="conc_curl" || (!c && /(scott|preacher|concentr|spider|avanti)/.test(n))) return "front";
+    return "side";
   }
   return null;
 }
