@@ -101,8 +101,12 @@ main{flex:1;padding:16px max(16px,env(safe-area-inset-left)) 20px;display:flex;f
 .gnew{min-height:84px;flex-direction:column;border-radius:0}
 
 .list{display:flex;flex-direction:column;gap:10px}
-.mvhead{display:flex;align-items:center;gap:8px;margin:8px 2px -2px}.list .mvhead:first-child{margin-top:0}
-.mvhead i{width:12px;height:12px;border:2px solid var(--line);flex:none}.mvhead .label{color:var(--muted)}.mvhead .grow{border-top:2px dashed var(--line);opacity:.35}
+.mvhead{display:flex;align-items:center;gap:10px;width:100%;min-height:56px;padding:10px 12px;background:var(--surface);border:var(--bw) solid var(--line);border-radius:0;box-shadow:var(--sh);color:var(--text);font:inherit;text-align:left;cursor:pointer}
+.mvhead i{width:14px;height:14px;border:2px solid var(--line);flex:none;background:var(--gc)}
+.mvhead b{flex:1;min-width:0;font-weight:800;font-size:17px}
+.mvhead .mono{font-size:12px;font-weight:700}
+.mvhead svg{flex:none;transition:transform .15s}.mvhead[aria-expanded="true"] svg{transform:rotate(180deg)}
+.mvbody{display:flex;flex-direction:column;gap:10px;padding-left:12px;border-left:4px solid var(--gc)}
 .erow{display:flex;align-items:center;gap:12px;background:var(--surface);border:var(--bw) solid var(--line);border-radius:0;box-shadow:var(--sh);padding:9px 12px;min-height:58px;text-decoration:none;color:inherit}
 .tick{width:30px;height:30px;font-family:var(--f-mono);font-weight:700;font-size:11.5px;flex:none;border:var(--bw) solid var(--line);border-radius:0;display:grid;place-items:center}
 .erow.done .tick{background:var(--good);color:var(--good-ink)}
@@ -611,7 +615,15 @@ function byMove(g){
   var ms = movesOf(g); if (!ms) return [{m:null, list:g.exercises}];
   return ms.map(function(m){ return {m:m, list:g.exercises.filter(function(ex){ return moveOf(ex,g)===m[0]; })}; }).filter(function(b){ return b.list.length; });
 }
-function mvHead(m, g, extra){ return m ? '<div class="mvhead"><i style="background:'+gColor(g)+'"></i><span class="label">'+esc(mvName(m))+'</span>'+(extra||"")+'<span class="grow"></span></div>' : ""; }
+/* categoria chiusa che si apre al tocco; ricorda le aperte finché l'app resta aperta */
+var MVOPEN = {};
+var CHEV = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function mvBlock(b, g, scope, count, rows){
+  if (!b.m) return rows;
+  var k = scope+":"+g.id+":"+b.m[0], open = !!MVOPEN[k];
+  return '<button class="mvhead" style="--gc:'+gColor(g)+'" data-act="mvtog" data-id="'+k+'" aria-expanded="'+open+'"><i></i><b>'+esc(mvName(b.m))+'</b><span class="mono muted">'+count+'</span>'+CHEV+'</button>'+
+    (open ? '<div class="mvbody" style="--gc:'+gColor(g)+'">'+rows+'</div>' : '');
+}
 
 /* l'ordine conta: le regole più specifiche vengono prima */
 var EXCAT = [
@@ -1259,7 +1271,7 @@ function vGroup(id){
   }
   var rows = byMove(g).map(function(b){
     var dn = b.list.filter(function(ex){ return S.logs.filter(function(l){ return l.exId===ex.id && l.date===td; }).length>=setsGoal(ex); }).length;
-    return mvHead(b.m, g, '<span class="mono muted" style="font-size:12px">'+dn+'/'+b.list.length+'</span>')+b.list.map(row).join("");
+    return mvBlock(b, g, "g", dn+'/'+b.list.length, b.list.map(row).join(""));
   }).join("");
   var pct = n? Math.round(done/n*100):0;
   return '<main>'+topBack("#/",'<span class="dot" style="width:18px;height:18px;background:'+gColor(g)+'"></span>')+pastBanner()+
@@ -1560,7 +1572,7 @@ function vProgGroup(id){
     return '<a class="erow done" href="#/p/e/'+ex.id+'"><span class="grow" style="display:flex;flex-direction:column;gap:3px"><span class="ename">'+esc(ex.name)+'</span>'+
       '<span class="row" style="gap:6px;flex-wrap:wrap">'+trendTag(trendOf(s))+'<span class="mono muted" style="font-size:12px">'+esc(pLabel(last,P.m))+'</span></span></span><span class="spark-wrap">'+spark(s)+'</span></a>';
   }
-  var rows = byMove(g).map(function(b){ return mvHead(b.m, g)+b.list.map(row).join(""); }).join("");
+  var rows = byMove(g).map(function(b){ return mvBlock(b, g, "p", b.list.length, b.list.map(row).join("")); }).join("");
   return '<main>'+topBack("#/p",'<span class="dot" style="width:18px;height:18px;background:'+gColor(g)+'"></span>')+
     '<div><span class="label">'+esc(t("progressOf", t(METRICS[P.m].label)))+'</span><h1 class="title-xl">'+esc(g.name)+'</h1></div>'+metricSeg()+rangeSeg()+
     '<div class="list">'+(rows||'<div class="empty">'+t("noExYet2")+'</div>')+'</div></main>'+navBar("prog");
@@ -1855,6 +1867,7 @@ app.addEventListener("click", function(e){
     rerender(true); }
   else if (act==="backToday"){ LOGDATE = null; rerender(true); }
   else if (act==="addToDay"){ var dd = b.getAttribute("data-v"); LOGDATE = dd===today() ? null : dd; go("#/d/"+dd+"/add"); }
+  else if (act==="mvtog"){ MVOPEN[id] = !MVOPEN[id]; rerender(true); }
   else if (act==="mv"){ var fm = findEx(id); readDraft(); fm.ex.mv = b.getAttribute("data-v"); save(); rerender(true); }
   else if (act==="gcolor"){ findGroup(id).c = b.getAttribute("data-v"); save(); rerender(true); }
   else if (act==="sgoal"){ var fx = findEx(id); readDraft(); fx.ex.sets = Math.max(1, Math.min(10, setsGoal(fx.ex)+parseInt(b.getAttribute("data-d"),10))); save(); rerender(true); }
