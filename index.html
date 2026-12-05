@@ -407,8 +407,8 @@ en: {
   history:"Workout history", prevMonth:"Previous month", nextMonth:"Next month", monthW1:"{0} workout this month", monthWN:"{0} workouts this month",
   noWorkMonth:"No workouts this month.", set1:"{0} set", setN:"{0} sets", sessOn:"Workout in progress", sessEnd:"Session finished", confEnd:"End the workout now?", sessDone:"Workout saved · {0}", durOf:"Duration {0}", dayEmpty:"No workouts on this day.", lgPain:"pain", calQuiet:"Rest days count too!", calBusy:"Look at you go!",
   logFor:"Logging for {0}", backToday:"Back to today", dayL:"Day", daySets:"{0} of {1} sets", setsOf:"Sets of {0}", addToDay:"Add sets to this day", chooseEx:"Choose the exercise",
-  howSetup:"How to set up", searchPh:"Search or type a name", useCustom:"Add “{0}” as a new exercise", suggested:"Suggested for {0}", allEx:"All exercises",
-  noMatch:"Nothing in the list: you can add it with your own name.", inGroup:"already here", linkTitle:"Pick from the list", linkInfo:"Choose the exercise that matches “{0}”: the name stays the same, the tips get more precise.",
+  howSetup:"How to set up", searchPh:"Search the catalog", changeEx:"Change exercise", confMerge:"“{0}” is already in this group: merge the two histories?", notInLib:"This name isn't in the catalog: pick the right exercise, the history stays.", notInLibS:"Pick the name from the catalog", suggested:"Suggested for {0}", allEx:"All exercises",
+  noMatch:"Nothing in the catalog with this name. Try another word, in English or Italian.", inGroup:"already here", linkTitle:"Change exercise", linkInfo:"Pick the exercise from the catalog instead of “{0}”: the history stays.",
   tipsFor:"Tips for: {0}", notRecog:"Exercise not recognized: these are general tips.", pickFromList:"Pick from the list", changeLink:"Change", forToday:"For today", wrTitle:"Weight & reps",
   sugUp:"Last time every set was clean at {0} kg: try {1} kg today.", sugStay:"Last time some sets were barely made at {0} kg: stay at {0} kg until they're clean.",
   sugRep:"Last time {0} kg × {1} reps, all clean: today try for {2} reps.",
@@ -472,8 +472,8 @@ it: {
   history:"Storico allenamenti", prevMonth:"Mese precedente", nextMonth:"Mese successivo", monthW1:"{0} allenamento questo mese", monthWN:"{0} allenamenti questo mese",
   noWorkMonth:"Nessun allenamento questo mese.", set1:"{0} serie", setN:"{0} serie", sessOn:"Allenamento in corso", sessEnd:"Sessione finita", confEnd:"Chiudere l'allenamento adesso?", sessDone:"Allenamento salvato · {0}", durOf:"Durata {0}", dayEmpty:"Nessun allenamento in questo giorno.", lgPain:"dolore", calQuiet:"Anche il riposo conta!", calBusy:"Che costanza!",
   logFor:"Stai registrando per {0}", backToday:"Torna a oggi", dayL:"Giorno", daySets:"{0} di {1} serie", setsOf:"Serie di {0}", addToDay:"Aggiungi serie a questo giorno", chooseEx:"Scegli l'esercizio",
-  howSetup:"Come impostarti", searchPh:"Cerca o scrivi un nome", useCustom:"Aggiungi “{0}” come nuovo esercizio", suggested:"Consigliati per {0}", allEx:"Tutti gli esercizi",
-  noMatch:"Non c'è nella lista: puoi aggiungerlo col tuo nome.", inGroup:"già qui", linkTitle:"Scegli dalla lista", linkInfo:"Scegli l'esercizio che corrisponde a “{0}”: il nome resta lo stesso, i consigli diventano più precisi.",
+  howSetup:"Come impostarti", searchPh:"Cerca nel catalogo", changeEx:"Cambia esercizio", confMerge:"“{0}” c'è già in questo gruppo: unire i due storici?", notInLib:"Questo nome non è nel catalogo: scegli l'esercizio giusto, lo storico resta.", notInLibS:"Scegli il nome dal catalogo", suggested:"Consigliati per {0}", allEx:"Tutti gli esercizi",
+  noMatch:"Nessun esercizio del catalogo con questo nome. Prova un'altra parola, in italiano o in inglese.", inGroup:"già qui", linkTitle:"Cambia esercizio", linkInfo:"Scegli dal catalogo l'esercizio al posto di “{0}”: lo storico resta.",
   tipsFor:"Consigli per: {0}", notRecog:"Esercizio non riconosciuto: questi sono consigli generali.", pickFromList:"Scegli dalla lista", changeLink:"Cambia", forToday:"Per oggi", wrTitle:"Peso e ripetizioni",
   sugUp:"L'ultima volta tutte le serie pulite a {0} kg: oggi prova {1} kg.", sugStay:"L'ultima volta qualche serie scarsa a {0} kg: resta a {0} kg finché non vengono pulite.",
   sugRep:"L'ultima volta {0} kg × {1} ripetizioni pulite: oggi prova a farne {2}.",
@@ -504,74 +504,101 @@ function fmtNum(n){ var s = fmtKg(n); return LANG==="it" ? s.replace(".",",") : 
 
 /* ---------- esercizi: riconoscimento dal nome e consigli su come impostarsi ---------- */
 /* ---------- catalogo esercizi: nome in inglese e italiano, tipo (per i consigli), gruppo muscolare ---------- */
+/* [id, inglese, italiano, tipo (per i consigli), gruppo muscolare, movimento] */
 var LIB = [
-  ["bench_bb","Barbell bench press","Panca piana con bilanciere","bench","chest"],
-  ["bench_db","Dumbbell bench press","Panca piana con manubri","bench","chest"],
-  ["incline_bb","Incline barbell press","Panca inclinata con bilanciere","incline","chest"],
-  ["incline_db","Incline dumbbell press","Panca inclinata con manubri","incline","chest"],
-  ["decline","Decline bench press","Panca declinata","bench","chest"],
-  ["chestpress","Chest press machine","Chest press","chestpress","chest"],
-  ["chestpress_inc","Incline chest press machine","Chest press inclinata","chestpress","chest"],
-  ["pecdeck","Pec deck","Pec deck","fly","chest"],
-  ["fly_db","Dumbbell fly","Croci con manubri","fly","chest"],
-  ["cable_fly","Cable crossover","Croci ai cavi","fly","chest"],
-  ["pushup","Push-up","Piegamenti","pushup","chest"],
-  ["dips","Dips","Dip alle parallele","dips","chest"],
-  ["ohp_bb","Barbell overhead press","Lento avanti con bilanciere","ohp","shoulders"],
-  ["ohp_db","Seated dumbbell press","Lento con manubri","ohp","shoulders"],
-  ["shoulder_machine","Shoulder press machine","Shoulder press alla macchina","ohp","shoulders"],
-  ["arnold","Arnold press","Arnold press","ohp","shoulders"],
-  ["lateral_db","Dumbbell lateral raise","Alzate laterali con manubri","lateral","shoulders"],
-  ["lateral_cable","Cable lateral raise","Alzate laterali al cavo","lateral","shoulders"],
-  ["lateral_machine","Lateral raise machine","Alzate laterali alla macchina","lateral","shoulders"],
-  ["front_raise","Front raise","Alzate frontali","front","shoulders"],
-  ["reverse_pec","Reverse pec deck","Pec deck inverso","reardelt","shoulders"],
-  ["facepull","Face pull","Face pull","reardelt","shoulders"],
-  ["shrug","Shrugs","Scrollate","shrug","shoulders"],
-  ["curl_bb","Barbell curl","Curl con bilanciere","curl","biceps"],
-  ["curl_ez","EZ bar curl","Curl con bilanciere EZ","curl","biceps"],
-  ["curl_db","Dumbbell curl","Curl con manubri","curl","biceps"],
-  ["hammer","Hammer curl","Curl a martello","hammer","biceps"],
-  ["preacher","Preacher curl","Curl alla panca Scott","preacher","biceps"],
-  ["incline_curl","Incline dumbbell curl","Curl su panca inclinata","inclinecurl","biceps"],
-  ["cable_curl","Cable curl","Curl al cavo","curl","biceps"],
-  ["conc_curl","Concentration curl","Curl di concentrazione","curl","biceps"],
-  ["pushdown_rope","Rope pushdown","Pushdown con corda","triceps","triceps"],
-  ["pushdown_bar","Bar pushdown","Pushdown con barra","triceps","triceps"],
-  ["oh_ext_cable","Cable overhead triceps extension","Estensioni sopra la testa al cavo","tri_oh","triceps"],
-  ["oh_ext_db","Dumbbell overhead extension","French press con manubrio","tri_oh","triceps"],
-  ["skull","Skull crusher","French press con bilanciere EZ","tri_oh","triceps"],
-  ["closegrip","Close grip bench press","Panca presa stretta","closegrip","triceps"],
-  ["kickback","Triceps kickback","Kickback","triceps","triceps"],
-  ["squat_bb","Back squat","Squat con bilanciere","squat","legs"],
+  ["bench_bb","Barbell bench press","Panca piana con bilanciere","bench","chest","flat"],
+  ["bench_db","Dumbbell bench press","Panca piana con manubri","bench","chest","flat"],
+  ["bench_smith","Smith machine bench press","Panca piana al multipower","bench","chest","flat"],
+  ["decline","Decline bench press","Panca declinata","bench","chest","flat"],
+  ["chestpress","Chest press machine","Chest press","chestpress","chest","flat"],
+  ["chestpress_close","Close-grip chest press machine","Chest press presa stretta","chestpress","chest","flat"],
+  ["pecdeck","Pec deck","Pec deck","fly","chest","flat"],
+  ["fly_db","Dumbbell fly","Croci con manubri","fly","chest","flat"],
+  ["cable_fly","Cable crossover","Croci ai cavi","fly","chest","flat"],
+  ["pushup","Push-up","Piegamenti sulle braccia","pushup","chest","flat"],
+  ["dips","Dips","Dip alle parallele","dips","chest","flat"],
+  ["incline_bb","Incline barbell bench press","Panca inclinata con bilanciere","incline","chest","incline"],
+  ["incline_db","Incline dumbbell press","Panca inclinata con manubri","incline","chest","incline"],
+  ["incline_smith","Incline Smith machine press","Panca inclinata al multipower","incline","chest","incline"],
+  ["chestpress_inc","Incline chest press machine","Chest press inclinata","chestpress","chest","incline"],
+  ["fly_inc","Incline dumbbell fly","Croci su panca inclinata","fly","chest","incline"],
+  ["cable_fly_low","Low-to-high cable fly","Croci ai cavi dal basso","fly","chest","incline"],
+  ["ohp_bb","Barbell military press","Military press con bilanciere","ohp","shoulders","press"],
+  ["ohp_db","Seated dumbbell shoulder press","Lento avanti con manubri","ohp","shoulders","press"],
+  ["shoulder_machine","Shoulder press machine","Shoulder press alla macchina","ohp","shoulders","press"],
+  ["ohp_smith","Smith machine shoulder press","Lento avanti al multipower","ohp","shoulders","press"],
+  ["arnold","Arnold press","Arnold press","ohp","shoulders","press"],
+  ["lateral_db","Dumbbell lateral raise","Alzate laterali con manubri","lateral","shoulders","lateral"],
+  ["lateral_cable","Cable lateral raise","Alzate laterali al cavo","lateral","shoulders","lateral"],
+  ["lateral_machine","Lateral raise machine","Alzate laterali alla macchina","lateral","shoulders","lateral"],
+  ["front_raise","Dumbbell front raise","Alzate frontali con manubri","front","shoulders","other"],
+  ["rear_fly","Rear delt dumbbell fly","Alzate posteriori con manubri","reardelt","shoulders","other"],
+  ["reverse_pec","Reverse pec deck","Pec deck inverso","reardelt","shoulders","other"],
+  ["facepull","Face pull","Face pull","reardelt","shoulders","other"],
+  ["upright_row","Upright row","Tirate al mento","front","shoulders","other"],
+  ["shrug","Shrugs","Scrollate","shrug","shoulders","other"],
+  ["incline_curl","Incline dumbbell curl","Curl su panca inclinata","inclinecurl","biceps","behind"],
+  ["bayesian","Bayesian cable curl","Curl bayesiano al cavo","inclinecurl","biceps","behind"],
+  ["drag_curl","Drag curl","Drag curl","curl","biceps","behind"],
+  ["preacher","Preacher curl","Curl alla panca Scott","preacher","biceps","front"],
+  ["preacher_machine","Preacher curl machine","Curl alla macchina Scott","preacher","biceps","front"],
+  ["conc_curl","Concentration curl","Curl di concentrazione","preacher","biceps","front"],
+  ["spider","Spider curl","Spider curl","preacher","biceps","front"],
+  ["curl_bb","Barbell curl","Curl con bilanciere","curl","biceps","side"],
+  ["curl_ez","EZ bar curl","Curl con bilanciere EZ","curl","biceps","side"],
+  ["curl_db","Dumbbell curl","Curl con manubri","curl","biceps","side"],
+  ["hammer","Dumbbell hammer curl","Curl a martello con manubri","hammer","biceps","side"],
+  ["hammer_cable","Cable rope hammer curl","Curl a martello al cavo con corda","hammer","biceps","side"],
+  ["cable_curl","Cable curl","Curl al cavo","curl","biceps","side"],
+  ["oh_ext_cable","Cable overhead triceps extension","Estensioni sopra la testa al cavo","tri_oh","triceps","overhead"],
+  ["oh_ext_db","Dumbbell overhead triceps extension","Estensioni sopra la testa con manubrio","tri_oh","triceps","overhead"],
+  ["pushdown","Cable triceps pushdown","Pushdown ai cavi","triceps","triceps","normal"],
+  ["pushdown_rope","Rope pushdown","Pushdown con corda","triceps","triceps","normal"],
+  ["pushdown_bar","Straight bar pushdown","Pushdown con barra","triceps","triceps","normal"],
+  ["skull","Skull crusher","French press con bilanciere EZ","tri_oh","triceps","normal"],
+  ["closegrip","Close-grip bench press","Panca piana presa stretta","closegrip","triceps","normal"],
+  ["kickback","Triceps kickback","Kickback con manubrio","triceps","triceps","normal"],
+  ["dips_machine","Seated dip machine","Dip alla macchina","dips","triceps","normal"],
+  ["squat_bb","Barbell back squat","Squat con bilanciere","squat","legs"],
+  ["squat_smith","Smith machine squat","Squat al multipower","squat","legs"],
   ["goblet","Goblet squat","Goblet squat","squat","legs"],
   ["front_squat","Front squat","Front squat","squat","legs"],
   ["hack","Hack squat","Hack squat","legpress","legs"],
-  ["legpress","Leg press","Pressa","legpress","legs"],
+  ["legpress","Leg press","Leg press (pressa)","legpress","legs"],
   ["legext","Leg extension","Leg extension","legext","legs"],
   ["legcurl_lying","Lying leg curl","Leg curl sdraiato","legcurl","legs"],
   ["legcurl_seated","Seated leg curl","Leg curl seduto","legcurl","legs"],
-  ["lunge","Lunges","Affondi","lunge","legs"],
+  ["lunge","Dumbbell lunge","Affondi con manubri","lunge","legs"],
   ["bulgarian","Bulgarian split squat","Squat bulgaro","lunge","legs"],
+  ["stepup","Step-up","Step-up","lunge","legs"],
   ["hipthrust_bb","Barbell hip thrust","Hip thrust con bilanciere","hipthrust","legs"],
   ["hipthrust_m","Hip thrust machine","Hip thrust alla macchina","hipthrust","legs"],
   ["glute_bridge","Glute bridge","Ponte glutei","hipthrust","legs"],
+  ["kickback_cable","Cable glute kickback","Slanci posteriori al cavo","g_legs","legs"],
+  ["pullthrough","Cable pull-through","Pull-through al cavo","hinge","legs"],
   ["rdl","Romanian deadlift","Stacco rumeno","hinge","legs"],
-  ["deadlift","Deadlift","Stacco da terra","hinge","back"],
-  ["calf","Calf raise","Calf raise","calf","legs"],
-  ["abductor","Hip abduction machine","Abductor","g_legs","legs"],
-  ["latpull","Lat pulldown","Lat machine","pull","back"],
-  ["pullup","Pull-up","Trazioni","pull","back"],
-  ["row_bb","Barbell row","Rematore con bilanciere","row","back"],
-  ["row_db","One-arm dumbbell row","Rematore con manubrio","row","back"],
-  ["cable_row","Seated cable row","Pulley basso","row","back"],
-  ["tbar","T-bar row","T-bar row","row","back"],
-  ["pullover","Straight-arm pulldown","Pullover al cavo","g_back","back"],
-  ["hyper","Back extension","Iperestensioni","hinge","back"],
+  ["abductor","Hip abduction machine","Abductor (macchina abduttori)","g_legs","legs"],
+  ["adductor","Hip adduction machine","Adductor (macchina adduttori)","g_legs","legs"],
+  ["calf","Standing calf raise","Calf raise in piedi","calf","legs"],
+  ["calf_seated","Seated calf raise","Calf raise da seduto","calf","legs"],
+  ["cable_row","Seated cable row","Pulley basso","row","back","row"],
+  ["row_machine","Seated row machine","Rematore alla macchina","row","back","row"],
+  ["row_bb","Barbell row","Rematore con bilanciere","row","back","row"],
+  ["row_db","One-arm dumbbell row","Rematore con manubrio","row","back","row"],
+  ["tbar","T-bar row","Rematore T-bar","row","back","row"],
+  ["row_chest","Chest-supported row","Rematore su panca inclinata","row","back","row"],
+  ["latpull","Lat pulldown","Lat machine","pull","back","pull"],
+  ["latpull_close","Close-grip lat pulldown","Lat machine presa stretta","pull","back","pull"],
+  ["latpull_plate","Plate-loaded lat pulldown","Lat machine a dischi","pull","back","pull"],
+  ["pullup","Pull-up","Trazioni alla sbarra","pull","back","pull"],
+  ["pullup_assist","Assisted pull-up machine","Trazioni assistite","pull","back","pull"],
+  ["pullover","Straight-arm cable pulldown","Pullover al cavo","g_back","back","pull"],
+  ["deadlift","Deadlift","Stacco da terra","hinge","back","other"],
+  ["hyper","Back extension","Iperestensioni","hinge","back","other"],
   ["crunch","Crunch","Crunch","core","core"],
   ["cable_crunch","Cable crunch","Crunch al cavo","core","core"],
   ["plank","Plank","Plank","core","core"],
-  ["leg_raise","Hanging leg raise","Sollevamento gambe","core","core"]
+  ["leg_raise","Hanging leg raise","Sollevamento gambe alla sbarra","core","core"]
 ];
 var LIBM = {}; LIB.forEach(function(e){ LIBM[e[0]] = e; });
 function libName(e){ return e[LANG==="it"?2:1]; }
@@ -586,6 +613,54 @@ function grpOf(g){
 }
 /* nome scritto a mano uguale a un esercizio del catalogo (in una delle due lingue) */
 function autoLib(name){ var n = norm(name); for (var i=0;i<LIB.length;i++) if (norm(LIB[i][1])===n || norm(LIB[i][2])===n) return LIB[i][0]; return null; }
+/* nomi scritti a mano nelle vecchie note → esercizio del catalogo; [nome, gruppo (o ""), id] */
+var ALIAS = [
+  ["militarypress","","ohp_bb"],["overheadpress","","ohp_bb"],["cavo","shoulders","lateral_cable"],["lateralraisemanubri","","lateral_db"],
+  ["macchina","shoulders","shoulder_machine"],["bilancierecurl","","curl_bb"],["hummercurl","","hammer"],["hammercurl","","hammer"],
+  ["pancascott","","preacher"],["preachercurlscott","","preacher"],["cablehammercurl","","hammer_cable"],["backinclinedcurls","","incline_curl"],
+  ["inclinedcurls","","incline_curl"],["pancapiana","","bench_bb"],["chestinclined","","chestpress_inc"],["inclinechestpress","","chestpress_inc"],
+  ["pancainclined","","incline_bb"],["pancainclinata","","incline_bb"],["cgbpinclined","","incline_bb"],["pecdek","","pecdeck"],
+  ["chestpressstretta","","chestpress_close"],["closegripbenchpress","","closegrip"],["cabletricepspushdownbasso","","pushdown"],
+  ["cabletricepspushdown","","pushdown"],["squat","","squat_bb"],["hiptrustmacchinacavo","","hipthrust_m"],["hiptrustdischi","","hipthrust_bb"],
+  ["hiptrustdischilowrep","","hipthrust_bb"],["seatedraw","","cable_row"],["seatedrow","","cable_row"],["pulldischi","","latpull_plate"]
+];
+function findLib(name, gk){
+  var a = autoLib(name); if (a) return a;
+  var n = norm(name);
+  for (var i=0;i<ALIAS.length;i++) if (ALIAS[i][0]===n && (!ALIAS[i][1] || ALIAS[i][1]===gk)) return ALIAS[i][2];
+  return null;
+}
+/* il nome mostrato viene sempre dal catalogo, nella lingua dell'app */
+function exName(ex){ return ex.lib && LIBM[ex.lib] ? libName(LIBM[ex.lib]) : ex.name; }
+/* sposta lo storico di un esercizio dentro un altro e lo elimina */
+function mergeEx(g, from, into){
+  S.logs.forEach(function(l){ if (l.exId===from.id) l.exId = into.id; });
+  (S.pains||[]).forEach(function(p){ if (p.exId===from.id) p.exId = into.id; });
+  if (!into.rest && from.rest) into.rest = from.rest;
+  g.exercises = g.exercises.filter(function(x){ return x!==from; });
+}
+/* porta ogni esercizio sul nome corretto del catalogo; i doppioni nello stesso gruppo si uniscono */
+function migrateLib(){
+  var changed = false;
+  S.groups.forEach(function(g){
+    var gk = grpOf(g);
+    g.exercises.slice().forEach(function(ex){
+      if (!ex.lib || !LIBM[ex.lib]){ var lb = findLib(ex.name, gk); if (lb){ ex.lib = lb; changed = true; } }
+      if (ex.lib && LIBM[ex.lib] && ex.name!==LIBM[ex.lib][2]){ ex.name = LIBM[ex.lib][2]; changed = true; }
+    });
+    g.exercises.slice().forEach(function(ex){
+      var first = ex.lib && g.exercises.filter(function(e){ return e.lib===ex.lib; })[0];
+      if (first && first!==ex){ mergeEx(g, ex, first); changed = true; }
+    });
+  });
+  return changed;
+}
+/* esercizio di un gruppo che corrisponde a un nome scritto nelle note */
+function exByName(g, name){
+  if (!g) return null;
+  var n = norm(name), lb = findLib(name, grpOf(g));
+  return g.exercises.filter(function(e){ return norm(e.name)===n || (lb && e.lib===lb); })[0] || null;
+}
 /* movimenti principali dentro un gruppo (Spalle: spinte / alzate…); i gruppi non elencati restano interi */
 var MOVES = {
   shoulders:[["press","Presses","Spinte"],["lateral","Lateral raises","Alzate laterali"]],
@@ -623,8 +698,11 @@ function autoMove(ex, k){
 }
 function moveOf(ex, g){
   var ms = movesOf(g); if (!ms) return null;
-  if (ex.mv && ms.some(function(m){ return m[0]===ex.mv; })) return ex.mv;
-  return autoMove(ex, grpOf(g));
+  function ok(k){ return k && ms.some(function(m){ return m[0]===k; }); }
+  if (ok(ex.mv)) return ex.mv;
+  var le = ex.lib && LIBM[ex.lib];
+  if (le && le[4]===grpOf(g) && ok(le[5])) return le[5];
+  var a = autoMove(ex, grpOf(g)); return ok(a) ? a : "other";
 }
 /* esercizi del gruppo raggruppati per movimento, nell'ordine dei movimenti; senza movimenti un solo blocco */
 function byMove(g){
@@ -989,6 +1067,11 @@ function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){
    del giorno) e una prima di import, ripristino o cancellazione. Si tengono le più recenti. */
 var SNAPK = "ghisa-snaps", MAXSNAP = 12;
 function snaps(){ try { return JSON.parse(localStorage.getItem(SNAPK)) || []; } catch(e){ return []; } }
+/* copia dei dati com'erano prima di cambiare i nomi degli esercizi */
+function snapshotOf(json){
+  var list = snaps(); list.unshift({ date:today(), t:Date.now(), kind:"before", sets:S.logs.length, data:json }); list = list.slice(0, MAXSNAP);
+  while (list.length){ try { localStorage.setItem(SNAPK, JSON.stringify(list)); return; } catch(e){ list.pop(); } }
+}
 function snapshot(kind){
   if (!S || !S.logs.length) return;
   var list = snaps(), d = today();
@@ -1077,9 +1160,9 @@ function applyImport(state, parsed, date){
     var g = state.groups.filter(function(x){return norm(x.name)===norm(pg.name);})[0];
     if (!g){ g = {id:uid(), name:pg.name, color:COLORS[state.groups.length%COLORS.length], exercises:[]}; state.groups.push(g); }
     pg.items.forEach(function(it){
-      var ex = g.exercises.filter(function(e){return norm(e.name)===norm(it.name);})[0];
+      var ex = exByName(g, it.name);
       if (ex && ex.name!==it.name) renamed.push([it.name, ex.name]);
-      if (!ex){ ex = {id:uid(), name:it.name}; var lb = autoLib(it.name); if (lb) ex.lib = lb; g.exercises.push(ex); }
+      if (!ex){ ex = {id:uid(), name:it.name}; var lb = findLib(it.name, grpOf(g)); if (lb){ ex.lib = lb; ex.name = LIBM[lb][2]; } g.exercises.push(ex); }
       state.logs.push({id:uid(), exId:ex.id, date:date, kg:it.kg, reps:it.reps, scarse:it.scarse, t:t++});
     });
   });
@@ -1258,7 +1341,7 @@ function vHome(){
         var ls = dayLogs.filter(function(l){return l.exId===ex.id;});
         if (!ls.length) return "";
         var top = ls.reduce(function(a,l){ return l.kg>a.kg ? l : a; }, ls[0]);
-        return '<li><span class="ln">'+esc(ex.name)+'</span><span class="lk">'+fmtNum(top.kg)+' kg</span><span class="lr">× '+top.reps+' reps</span></li>';
+        return '<li><span class="ln">'+esc(exName(ex))+'</span><span class="lk">'+fmtNum(top.kg)+' kg</span><span class="lr">× '+top.reps+' reps</span></li>';
       }).join("");
       return rows ? '<div class="lgrp"><span class="lgname"><i class="dot" style="background:'+gColor(g)+';"></i>'+esc(g.name)+'</span><ul>'+rows+'</ul></div>' : "";
     }).join("");
@@ -1301,8 +1384,9 @@ function vGroup(id){
     if (todays.length) sub = LOGDATE ? t("daySets", todays.length, goal) : t("todaySets", todays.length, goal);
     else if (ref) sub = t("lastTime", rel(ref.date))+(ref.scarse?" · "+t("barely"):"");
     else sub = t("noSetsYet", goal);
+    if (!ex.lib || !LIBM[ex.lib]) sub = t("notInLibS");
     return '<a class="erow'+(isDone?" done":todays.length?" part":"")+'" href="#/e/'+ex.id+'"><span class="tick">'+(isDone?I.check:todays.length?todays.length+"/"+goal:"")+'</span>'+
-      '<span class="grow"><span class="ename" style="display:block">'+esc(ex.name)+'</span><span class="esub">'+esc(sub)+'</span></span>'+
+      '<span class="grow"><span class="ename" style="display:block">'+esc(exName(ex))+'</span><span class="esub">'+esc(sub)+'</span></span>'+
       (ref?'<span class="eval"><b>'+fmtNum(ref.kg)+' kg</b><span>× '+ref.reps+' reps</span></span>':'')+'</a>';
   }
   var rows = byMove(g).map(function(b){
@@ -1351,12 +1435,11 @@ var XQ = "";
 function pickRows(gid, exId, q){
   var g = findGroup(gid), key = grpOf(g), nq = norm(q), out = "";
   var used = {}; if (g) g.exercises.forEach(function(e){ if (e.lib) used[e.lib] = e.id; });
-  function row(e){ var here = !exId && used[e[0]];
+  function row(e){ var here = used[e[0]] && used[e[0]]!==exId;
     return '<button class="prow pick" data-act="pick" data-v="'+e[0]+'"><span class="grow"><b style="display:block">'+esc(libName(e))+'</b>'+
-      (LANG==="it" && e[1]!==e[2] ? '<span class="mono muted" style="font-size:11.5px">'+esc(e[1])+'</span>' : '')+'</span>'+
+      (e[1]!==e[2] ? '<span class="mono muted" style="font-size:11.5px">'+esc(e[LANG==="it"?1:2])+'</span>' : '')+'</span>'+
       (here ? '<span class="tag">'+t("inGroup")+'</span>' : '<span class="tag">'+esc(grpName(e[4]))+'</span>')+'</button>'; }
   var hits = LIB.filter(function(e){ return !nq || norm(e[1]+" "+e[2]).indexOf(nq)>=0; });
-  if (q.trim() && !exId) out += '<button class="prow pick custom" data-act="pick" data-v="">'+I.plus+'<span class="grow"><b>'+esc(t("useCustom", q.trim()))+'</b></span></button>';
   var mine = key ? hits.filter(function(e){ return e[4]===key; }) : [], rest = hits.filter(function(e){ return e[4]!==key; });
   if (mine.length) out += '<div class="phead">'+esc(t("suggested", grpName(key)))+'</div>'+mine.map(row).join("");
   if (rest.length) out += '<div class="phead">'+t("allEx")+'</div>'+rest.map(row).join("");
@@ -1367,8 +1450,8 @@ function vPick(gid, exId){
   var g = findGroup(gid); if (!g) return vHome();
   var f = exId && findEx(exId);
   return '<main>'+topBack(f ? "#/e/"+exId : "#/g/"+gid)+
-    '<div><span class="label">'+esc(f ? f.ex.name : g.name)+'</span><h1 class="title-l">'+(f ? t("linkTitle") : t("addEx"))+'</h1></div>'+
-    (f ? '<p class="muted" style="margin:0;font-size:14px">'+esc(t("linkInfo", f.ex.name))+'</p>' : '')+
+    '<div><span class="label">'+esc(f ? exName(f.ex) : g.name)+'</span><h1 class="title-l">'+(f ? t("linkTitle") : t("addEx"))+'</h1></div>'+
+    (f ? '<p class="muted" style="margin:0;font-size:14px">'+esc(t("linkInfo", exName(f.ex)))+'</p>' : '')+
     '<div class="field"><input id="xq" type="search" autocomplete="off" placeholder="'+t("searchPh")+'" value="'+esc(XQ)+'"></div>'+
     '<div class="panel" id="xlist">'+pickRows(gid, exId, XQ)+'</div></main>';
 }
@@ -1401,8 +1484,9 @@ function vEx(id){
   }).join("")+'</div>' : "";
   var pains = recentPains(id), painNote = pains.length ? '<a class="painnote" href="#/adv/'+pains[0].id+'">'+I.zap+'<span class="grow">'+esc(t("painAt", t("areaIn")[pains[0].area], rel(pains[0].date)))+'</span><b>'+t("seeAdvice")+'</b></a>' : "";
   return '<main><div class="row"><a class="iconbtn" data-back href="'+(parentOf("#/e/"+id)||"#/g/"+f.g.id)+'" aria-label="'+t("back")+'">'+I.back+'</a>'+
-    '<div class="grow"><span class="label">'+esc(f.g.name)+' · '+t("nOfM", idx, f.g.exercises.length)+'</span><h1 class="title-l">'+esc(f.ex.name)+'</h1></div></div>'+
+    '<div class="grow"><span class="label">'+esc(f.g.name)+' · '+t("nOfM", idx, f.g.exercises.length)+'</span><h1 class="title-l">'+esc(exName(f.ex))+'</h1></div></div>'+
     pastBanner()+sessBar()+'<label class="field"><span class="label" style="color:var(--muted)">'+t("dayL")+'</span><input id="ldate" type="date" max="'+today()+'" value="'+td+'"></label>'+
+    (f.ex.lib && LIBM[f.ex.lib] ? '' : '<a class="painnote" href="#/x/'+f.g.id+'/'+id+'">'+I.zap+'<span class="grow">'+esc(t("notInLib"))+'</span><b>'+t("pickFromList")+'</b></a>')+
     painNote+tipsHtml(f, ls)+
     '<section class="logcard gtop" style="--gc:'+gColor(f.g)+'">'+setsRow+
       (prev?'<div class="lastsets"><span class="muted">'+t("lastTimeC")+' <b>'+esc(dayLabel(prev.date))+'</b></span>'+ls.filter(function(l){ return l.date===prev.date; }).map(function(l,i){
@@ -1418,7 +1502,7 @@ function vEx(id){
       '<button class="btn btn-accent" data-act="saveLog" data-id="'+id+'"><span>'+saveLbl+' · '+fmtNum(dr.kg)+' kg × '+dr.reps+' reps</span></button>'+
     '</section>'+(LOGDATE ? "" : timerHtml())+todayHtml+
     '<a class="btn btn-plain btn-nurse" href="#/pain/'+id+'">'+bell("nurse",44)+t("painQ")+'</a>'+mvPicker(f)+
-    '<div class="links"><button class="btn btn-plain" data-act="renEx" data-id="'+id+'">'+t("rename")+'</button><button class="btn btn-plain" data-act="delEx" data-id="'+id+'">'+t("delEx")+'</button></div>'+
+    '<div class="links"><a class="btn btn-plain" href="#/x/'+f.g.id+'/'+id+'">'+t("changeEx")+'</a><button class="btn btn-plain" data-act="delEx" data-id="'+id+'">'+t("delEx")+'</button></div>'+
     '</main>';
 }
 
@@ -1607,9 +1691,9 @@ function vProgGroup(id){
   var g = findGroup(id); if (!g) return vProg();
   function row(ex){
     var s = series(ex.id, P.m, P.r);
-    if (!s.length) return '<div class="erow" style="opacity:.7"><span class="grow"><span class="ename" style="display:block">'+esc(ex.name)+'</span><span class="esub">'+t("noSetsPeriod")+'</span></span></div>';
+    if (!s.length) return '<div class="erow" style="opacity:.7"><span class="grow"><span class="ename" style="display:block">'+esc(exName(ex))+'</span><span class="esub">'+t("noSetsPeriod")+'</span></span></div>';
     var last = s[s.length-1];
-    return '<a class="erow done" href="#/p/e/'+ex.id+'"><span class="grow" style="display:flex;flex-direction:column;gap:3px"><span class="ename">'+esc(ex.name)+'</span>'+
+    return '<a class="erow done" href="#/p/e/'+ex.id+'"><span class="grow" style="display:flex;flex-direction:column;gap:3px"><span class="ename">'+esc(exName(ex))+'</span>'+
       '<span class="row" style="gap:6px;flex-wrap:wrap">'+trendTag(trendOf(s))+'<span class="mono muted" style="font-size:12px">'+esc(pLabel(last,P.m))+'</span></span></span><span class="spark-wrap">'+spark(s)+'</span></a>';
   }
   var rows = byMove(g).map(function(b){ return mvBlock(b, g, "p", b.list.length, b.list.map(row).join("")); }).join("");
@@ -1631,7 +1715,7 @@ function vProgEx(id){
       '<div class="panel"><div class="phead">'+t("recentSess")+'</div>'+recent+'</div>';
   } else body = '<div class="empty">'+bellSay("sleep",64,"")+t("noWorkPeriod")+'</div>';
   return '<main><div class="row"><a class="iconbtn" data-back href="#/p/g/'+f.g.id+'" aria-label="'+t("back")+'">'+I.back+'</a>'+
-    '<div class="grow"><span class="label">'+esc(t("progSuffix", f.g.name))+'</span><h1 class="title-l">'+esc(f.ex.name)+'</h1></div></div>'+
+    '<div class="grow"><span class="label">'+esc(t("progSuffix", f.g.name))+'</span><h1 class="title-l">'+esc(exName(f.ex))+'</h1></div></div>'+
     metricSeg()+rangeSeg()+body+'</main>'+navBar("prog");
 }
 
@@ -1646,8 +1730,8 @@ function vNote(){
     prev += p.length ? '<div class="panel">'+p.map(function(g){
       var gx = S.groups.filter(function(x){return norm(x.name)===norm(g.name);})[0];
       return '<div class="phead">'+esc(g.name)+(gx?'':t("newSfx"))+'</div>'+g.items.map(function(it){
-        var ex = gx && gx.exercises.filter(function(e){return norm(e.name)===norm(it.name);})[0];
-        return '<div class="prow"><span class="grow" style="font-weight:700">'+esc(ex?ex.name:it.name)+(ex?'':' <span class="tag">'+t("newT")+'</span>')+'</span><span class="tag">'+fmtNum(it.kg)+' kg</span><span class="tag'+(it.scarse?' scarse':'')+'">'+it.reps+' reps'+(it.scarse?' · '+t("barely"):'')+'</span></div>';
+        var ex = exByName(gx, it.name);
+        return '<div class="prow"><span class="grow" style="font-weight:700">'+esc(ex?exName(ex):it.name)+(ex?'':' <span class="tag">'+t("newT")+'</span>')+'</span><span class="tag">'+fmtNum(it.kg)+' kg</span><span class="tag'+(it.scarse?' scarse':'')+'">'+it.reps+' reps'+(it.scarse?' · '+t("barely"):'')+'</span></div>';
       }).join("");
     }).join("")+(p.bad.length?'<div class="warn">'+tn(p.bad.length,"notUnd1","notUndN")+esc(p.bad.slice(0,3).join(" · "))+'</div>':'')+'</div>' : '<div class="empty">'+t("noLines")+'</div>';
     prev += '<button class="btn btn-accent" data-act="doImport"'+(rows?'':' disabled')+'>'+esc(t("saveWorkout", dayLabel(noteDate)))+'</button>';
@@ -1724,14 +1808,14 @@ function vDay(ds){
   var blocks = S.groups.map(function(g){
     var rows = g.exercises.map(function(ex){
       var ls = dayLogs.filter(function(l){ return l.exId===ex.id; }); if (!ls.length) return "";
-      return '<a class="prow" href="#/p/e/'+ex.id+'"><span class="grow"><b style="display:block">'+esc(ex.name)+'</b><span class="mono muted" style="font-size:12.5px">'+esc(setsTxt(ls))+'</span></span>'+
+      return '<a class="prow" href="#/p/e/'+ex.id+'"><span class="grow"><b style="display:block">'+esc(exName(ex))+'</b><span class="mono muted" style="font-size:12.5px">'+esc(setsTxt(ls))+'</span></span>'+
         (ls.some(function(l){return l.scarse;})?'<span class="tag scarse">'+t("barely")+'</span>':'')+'</a>';
     }).join("");
     return rows ? '<div class="panel"><div class="phead" style="display:flex;align-items:center;gap:8px"><i class="dot" style="background:'+gColor(g)+'"></i>'+esc(g.name)+'</div>'+rows+'</div>' : "";
   }).join("");
   var pains = (S.pains||[]).filter(function(p){ return p.date===ds; }).map(function(p){
     var f = p.exId && findEx(p.exId);
-    return '<a class="painnote" href="#/adv/'+p.id+'">'+I.zap+'<span class="grow">'+esc(t("painTitle", t("areaIn")[p.area])+(f?" · "+f.ex.name:""))+'</span><b>'+t("seeAdvice")+'</b></a>';
+    return '<a class="painnote" href="#/adv/'+p.id+'">'+I.zap+'<span class="grow">'+esc(t("painTitle", t("areaIn")[p.area])+(f?" · "+exName(f.ex):""))+'</span><b>'+t("seeAdvice")+'</b></a>';
   }).join("");
   return '<main>'+topBack("#/c")+'<div><span class="label">'+esc(dayLabel(ds))+'</span><h1 class="title-l">'+esc(longDay(ds))+'</h1></div>'+
     '<span class="mono muted" style="font-size:12.5px">'+tn(dayLogs.length,"set1","setN")+(dayDur(ds)?' · '+esc(t("durOf", fmtDur(dayDur(ds)))):'')+'</span>'+
@@ -1742,7 +1826,7 @@ function vDayAdd(ds){
   var groups = S.groups.filter(function(g){ return g.exercises.length; }).map(function(g){
     return '<div class="panel"><div class="phead" style="display:flex;align-items:center;gap:8px"><i class="dot" style="background:'+gColor(g)+'"></i>'+esc(g.name)+'</div>'+
       g.exercises.map(function(ex){ var n = S.logs.filter(function(l){ return l.exId===ex.id && l.date===ds; }).length;
-        return '<a class="prow" href="#/e/'+ex.id+'"><b class="grow">'+esc(ex.name)+'</b>'+(n?'<span class="tag up">'+tn(n,"set1","setN")+'</span>':'')+I.next+'</a>'; }).join("")+'</div>';
+        return '<a class="prow" href="#/e/'+ex.id+'"><b class="grow">'+esc(exName(ex))+'</b>'+(n?'<span class="tag up">'+tn(n,"set1","setN")+'</span>':'')+I.next+'</a>'; }).join("")+'</div>';
   }).join("");
   return '<main>'+topBack("#/d/"+ds)+pastBanner()+'<div><span class="label">'+esc(longDay(ds))+'</span><h1 class="title-l">'+t("chooseEx")+'</h1></div>'+
     (groups || '<div class="empty">'+t("noGroups")+'</div>')+'</main>';
@@ -1753,11 +1837,11 @@ var PF = { area:null, exId:null, mode:"gen", level:1, red:false, from:null };
 function vPain(exId){
   if (PF.from!==(exId||"")){ PF = { area:null, exId:exId||null, mode:exId?"ex":"gen", level:1, red:false, from:exId||"" }; }
   var areas = AREAS.map(function(a){ return '<button data-act="parea" data-v="'+a+'" aria-pressed="'+(PF.area===a)+'">'+t("areas")[a]+'</button>'; }).join("");
-  var opts = S.groups.map(function(g){ return '<optgroup label="'+esc(g.name)+'">'+g.exercises.map(function(ex){ return '<option value="'+ex.id+'"'+(PF.exId===ex.id?' selected':'')+'>'+esc(ex.name)+'</option>'; }).join("")+'</optgroup>'; }).join("");
+  var opts = S.groups.map(function(g){ return '<optgroup label="'+esc(g.name)+'">'+g.exercises.map(function(ex){ return '<option value="'+ex.id+'"'+(PF.exId===ex.id?' selected':'')+'>'+esc(exName(ex))+'</option>'; }).join("")+'</optgroup>'; }).join("");
   var lv = [1,2,3].map(function(l){ return '<button data-act="plvl" data-v="'+l+'" aria-pressed="'+(PF.level===l)+'">'+t("lvl"+l)+'</button>'; }).join("");
   var past = (S.pains||[]).slice().sort(function(a,b){ return b.t-a.t; }).slice(0,8).map(function(p){
     var f = p.exId && findEx(p.exId);
-    return '<div class="prow"><a class="grow" href="#/adv/'+p.id+'" style="color:inherit;text-decoration:none"><b style="display:block">'+esc(t("areas")[p.area])+(f?' · '+esc(f.ex.name):'')+'</b><span class="mono muted" style="font-size:12px">'+esc(dayLabel(p.date))+' · '+t("lvl"+p.level)+'</span></a>'+
+    return '<div class="prow"><a class="grow" href="#/adv/'+p.id+'" style="color:inherit;text-decoration:none"><b style="display:block">'+esc(t("areas")[p.area])+(f?' · '+esc(exName(f.ex)):'')+'</b><span class="mono muted" style="font-size:12px">'+esc(dayLabel(p.date))+' · '+t("lvl"+p.level)+'</span></a>'+
       '<button class="x" data-act="delPain" data-id="'+p.id+'" aria-label="'+t("delReport")+'">'+I.x+'</button></div>';
   }).join("");
   return '<main>'+topBack(exId ? "#/e/"+exId : "#/")+
@@ -1779,7 +1863,7 @@ function vAdv(id){
     '<div class="row between" style="align-items:flex-end"><div class="grow"><span class="label">'+esc(dayLabel(p.date))+' · '+t("lvl"+p.level)+'</span><h1 class="title-l">'+esc(t("painTitle", t("areaIn")[p.area]))+'</h1></div>'+bellSay("nurse",72,t("takeCare"))+'</div>'+
     (p.red ? '<div class="alert">'+I.zap+'<p>'+esc(t("redFlag"))+'</p></div>' : '')+
     '<section class="hero"><span class="label">'+t("whatToDo")+'</span><p class="lvltxt">'+esc(t("lvlTxt"+p.level))+'</p></section>'+
-    (spec ? '<section class="logcard"><h2 class="title-m">'+esc(t("onEx", f.ex.name))+'</h2>'+ul(spec)+'</section>' : '')+
+    (spec ? '<section class="logcard"><h2 class="title-m">'+esc(t("onEx", exName(f.ex)))+'</h2>'+ul(spec)+'</section>' : '')+
     '<section class="logcard"><h2 class="title-m">'+t("generalTips")+'</h2>'+ul(ADV[p.area].general)+'</section>'+
     '<p class="muted disc">'+esc(t("disclaimer"))+'</p>'+
     '</main><div class="sticky-foot"><a class="btn btn-ink" data-back href="'+(parentOf(curHash())||"#/")+'">'+t("done")+'</a></div>';
@@ -1934,19 +2018,20 @@ app.addEventListener("click", function(e){
   else if (act==="delGroup"){ var g2=findGroup(id); if (confirm(t("confDelGroup", g2.name))){ var ids={}; g2.exercises.forEach(function(x){ids[x.id]=1;}); S.logs=S.logs.filter(function(l){return !ids[l.exId];}); S.groups=S.groups.filter(function(x){return x!==g2;}); save(); goBack("#/"); } }
   else if (act==="newEx"){ XQ = ""; location.hash = "#/x/"+id; }
   else if (act==="pick"){ var xh = curHash().split("/"), xg = findGroup(xh[2]), xe = xh[3] && findEx(xh[3]), lid = b.getAttribute("data-v");
-    if (xe){ xe.ex.lib = lid; save(); goBack("#/e/"+xe.ex.id); return; }
-    var dup = lid && xg.exercises.filter(function(e){ return e.lib===lid; })[0];
+    if (!lid || !LIBM[lid]) return;
+    var dup = xg.exercises.filter(function(e){ return e.lib===lid && (!xe || e!==xe.ex); })[0];
+    if (xe){
+      if (dup){ if (!confirm(t("confMerge", libName(LIBM[lid])))) return; mergeEx(xe.g, xe.ex, dup); save(); goBack("#/g/"+xe.g.id); go("#/e/"+dup.id, true); return; }
+      xe.ex.lib = lid; xe.ex.name = LIBM[lid][2]; delete xe.ex.mv; save(); goBack("#/e/"+xe.ex.id); return; }
     if (dup){ go("#/e/"+dup.id, true); return; }
-    var nm = lid ? libName(LIBM[lid]) : XQ.trim(); if (!nm) return;
-    var nx = {id:uid(), name:nm}; var al = lid || autoLib(nm); if (al) nx.lib = al;
+    var nx = {id:uid(), name:LIBM[lid][2], lib:lid};
     xg.exercises.push(nx); save(); go("#/e/"+nx.id, true); }
-  else if (act==="renEx"){ var f=findEx(id), n3=prompt(t("newName"), f.ex.name); if (n3 && n3.trim()){ f.ex.name=n3.trim(); save(); rerender(true);} }
-  else if (act==="delEx"){ var f2=findEx(id); if (confirm(t("confDelEx", f2.ex.name))){ S.logs=S.logs.filter(function(l){return l.exId!==id;}); f2.g.exercises=f2.g.exercises.filter(function(x){return x.id!==id;}); save(); goBack("#/g/"+f2.g.id); } }
+  else if (act==="delEx"){ var f2=findEx(id); if (confirm(t("confDelEx", exName(f2.ex)))){ S.logs=S.logs.filter(function(l){return l.exId!==id;}); f2.g.exercises=f2.g.exercises.filter(function(x){return x.id!==id;}); save(); goBack("#/g/"+f2.g.id); } }
   else if (act==="doImport"){ var p=parseNote(noteText); if (!p.length) return; snapshot("before"); applyImport(S, p, noteDate); save(); noteText=""; toast(t("imported")); goBack("#/"); }
   else if (act==="export"){ exportBackup(); }
   else if (act==="bklater"){ try { localStorage.setItem("ghisa-bksnooze", daysAgo(-2)); } catch(err){} rerender(true); }
   else if (act==="snapRestore"){ var sx = snaps().filter(function(x){ return String(x.t)===id; })[0];
-    if (sx && confirm(t("confRestoreCopy", dayLabel(sx.date)))){ snapshot("before"); S = JSON.parse(sx.data); if (!S.pains) S.pains=[]; save(); toast(t("restored")); go("#/", true); route(); } }
+    if (sx && confirm(t("confRestoreCopy", dayLabel(sx.date)))){ snapshot("before"); S = JSON.parse(sx.data); if (!S.pains) S.pains=[]; if (!S.sessions) S.sessions=[]; migrateLib(); S.lib2 = 1; save(); toast(t("restored")); go("#/", true); route(); } }
   else if (act==="restore"){ document.getElementById("file").click(); }
   else if (act==="reset"){ if (confirm(t("confReset"))){ snapshot("before"); S=empty(); save(); go("#/", true); route(); } }
 });
@@ -1962,7 +2047,7 @@ app.addEventListener("change", function(e){
   if (e.target.id==="pred") PF.red = e.target.checked;
   if (e.target.id==="file" && e.target.files[0]){
     var r = new FileReader();
-    r.onload = function(){ try { var s = JSON.parse(r.result); if (!s.groups || !s.logs) throw 0; if (confirm(t("confRestore"))){ snapshot("before"); S=s; if (!S.pains) S.pains=[]; if (!S.sessions) S.sessions=[]; save(); toast(t("restored")); go("#/", true); route(); } } catch(err){ toast(t("badBackup")); } };
+    r.onload = function(){ try { var s = JSON.parse(r.result); if (!s.groups || !s.logs) throw 0; if (confirm(t("confRestore"))){ snapshot("before"); S=s; if (!S.pains) S.pains=[]; if (!S.sessions) S.sessions=[]; migrateLib(); S.lib2 = 1; save(); toast(t("restored")); go("#/", true); route(); } } catch(err){ toast(t("badBackup")); } };
     r.readAsText(e.target.files[0]);
   }
 });
@@ -1980,6 +2065,7 @@ snapshot("day");
 /* chiede al browser di non cancellare i dati dell'app quando serve spazio */
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
 if (S.seed !== 2){ applyImport(S, parseNote(SEED2), "2026-10-19"); S.seed = 2; }
+if (!S.lib2){ var bk = JSON.stringify(S); if (migrateLib()) snapshotOf(bk); S.lib2 = 1; }
 save();
 route();
 })();
