@@ -227,6 +227,10 @@ nav a[aria-current="page"]{background:var(--nav-on);color:var(--nav-on-ink);bord
 .opt .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
 /* registrazione in un giorno passato */
 .pastbar{display:flex;align-items:center;gap:10px;background:var(--note);color:#111;border:var(--bw) solid var(--line);border-radius:0;box-shadow:var(--sh);padding:8px 10px 8px 12px;font-weight:800;font-size:14px}
+.sessbar{display:flex;align-items:center;gap:10px;background:var(--surface);border:var(--bw) solid var(--line);border-radius:0;box-shadow:var(--sh);padding:8px 10px 8px 12px}
+.sessbar .grow{display:flex;flex-direction:column;min-width:0}.sessbar .label{color:var(--muted)}
+.sessbar .sclock{font-family:var(--f-mono);font-weight:800;font-size:20px;line-height:1.1}
+.sessbar .btn{width:auto;min-height:40px;font-size:13px;padding:4px 12px;flex:none}
 .pastbar .btn{width:auto;min-height:36px;font-size:12px;padding:4px 10px;flex:none;background:#fff;color:#111}
 .field input[type=date]{font-family:var(--f-mono);font-weight:700;font-size:15px;flex:1;min-width:0;border:0;background:transparent}
 /* lista esercizi */
@@ -401,7 +405,7 @@ en: {
   confDelEx:"Delete “{0}” and its history?", imported:"Imported", confReset:"Delete all groups, exercises and history?",
   confRestore:"Replace your current data with this backup?", restored:"Backup restored", badBackup:"Not a valid backup file",
   history:"Workout history", prevMonth:"Previous month", nextMonth:"Next month", monthW1:"{0} workout this month", monthWN:"{0} workouts this month",
-  noWorkMonth:"No workouts this month.", set1:"{0} set", setN:"{0} sets", dayEmpty:"No workouts on this day.", lgPain:"pain", calQuiet:"Rest days count too!", calBusy:"Look at you go!",
+  noWorkMonth:"No workouts this month.", set1:"{0} set", setN:"{0} sets", sessOn:"Workout in progress", sessEnd:"Session finished", confEnd:"End the workout now?", sessDone:"Workout saved · {0}", durOf:"Duration {0}", dayEmpty:"No workouts on this day.", lgPain:"pain", calQuiet:"Rest days count too!", calBusy:"Look at you go!",
   logFor:"Logging for {0}", backToday:"Back to today", dayL:"Day", daySets:"{0} of {1} sets", setsOf:"Sets of {0}", addToDay:"Add sets to this day", chooseEx:"Choose the exercise",
   howSetup:"How to set up", searchPh:"Search or type a name", useCustom:"Add “{0}” as a new exercise", suggested:"Suggested for {0}", allEx:"All exercises",
   noMatch:"Nothing in the list: you can add it with your own name.", inGroup:"already here", linkTitle:"Pick from the list", linkInfo:"Choose the exercise that matches “{0}”: the name stays the same, the tips get more precise.",
@@ -466,7 +470,7 @@ it: {
   confDelEx:"Eliminare “{0}” e il suo storico?", imported:"Importato", confReset:"Eliminare tutti i gruppi, gli esercizi e lo storico?",
   confRestore:"Sostituire i dati attuali con questo backup?", restored:"Backup ripristinato", badBackup:"Non è un file di backup valido",
   history:"Storico allenamenti", prevMonth:"Mese precedente", nextMonth:"Mese successivo", monthW1:"{0} allenamento questo mese", monthWN:"{0} allenamenti questo mese",
-  noWorkMonth:"Nessun allenamento questo mese.", set1:"{0} serie", setN:"{0} serie", dayEmpty:"Nessun allenamento in questo giorno.", lgPain:"dolore", calQuiet:"Anche il riposo conta!", calBusy:"Che costanza!",
+  noWorkMonth:"Nessun allenamento questo mese.", set1:"{0} serie", setN:"{0} serie", sessOn:"Allenamento in corso", sessEnd:"Sessione finita", confEnd:"Chiudere l'allenamento adesso?", sessDone:"Allenamento salvato · {0}", durOf:"Durata {0}", dayEmpty:"Nessun allenamento in questo giorno.", lgPain:"dolore", calQuiet:"Anche il riposo conta!", calBusy:"Che costanza!",
   logFor:"Stai registrando per {0}", backToday:"Torna a oggi", dayL:"Giorno", daySets:"{0} di {1} serie", setsOf:"Serie di {0}", addToDay:"Aggiungi serie a questo giorno", chooseEx:"Scegli l'esercizio",
   howSetup:"Come impostarti", searchPh:"Cerca o scrivi un nome", useCustom:"Aggiungi “{0}” come nuovo esercizio", suggested:"Consigliati per {0}", allEx:"Tutti gli esercizi",
   noMatch:"Non c'è nella lista: puoi aggiungerlo col tuo nome.", inGroup:"già qui", linkTitle:"Scegli dalla lista", linkInfo:"Scegli l'esercizio che corrisponde a “{0}”: il nome resta lo stesso, i consigli diventano più precisi.",
@@ -954,12 +958,30 @@ function esc(s){ return String(s).replace(/[&<>"']/g,function(c){return {"&":"&a
 function fmtKg(n){ return (Math.round(n*100)/100).toString(); }
 function cap(s){ s = s.trim(); return s.charAt(0).toUpperCase() + s.slice(1).toLowerCase(); }
 
-function empty(){ return { v:1, groups:[], logs:[], pains:[] }; }
+function empty(){ return { v:1, groups:[], logs:[], pains:[], sessions:[] }; }
 function load(){
   try { var s = JSON.parse(localStorage.getItem(KEY)); if (s && s.groups && s.logs) return s; } catch(e){}
   var s2 = empty(); applyImport(s2, parseNote(SEED), "2026-10-13"); applyImport(s2, parseNote(SEED2), "2026-10-19"); s2.seed = 2; return s2;
 }
 var S;
+/* sessioni di allenamento: partono alla prima serie salvata, finiscono con "Sessione finita" */
+function activeSess(){ var a = S.sessions[S.sessions.length-1]; return a && !a.end ? a : null; }
+function sessLastSet(a){ var m = 0; S.logs.forEach(function(l){ if (l.date===a.date && l.t>=a.start && l.t>m) m = l.t; }); return m || a.start; }
+/* sessione dimenticata aperta (altro giorno o 3 ore senza serie): si chiude all'ultima serie */
+function closeStale(){
+  var a = activeSess(); if (!a) return;
+  var lt = sessLastSet(a);
+  if (a.date!==today() || Date.now()-lt > 3*3600000){ a.end = lt; a.auto = true; save(); }
+}
+function fmtDur(ms){ var m = Math.max(1, Math.round(ms/60000)); return m<60 ? m+" min" : Math.floor(m/60)+" h "+String(m%60).padStart(2,"0")+" min"; }
+function fmtClock(ms){ var s = Math.max(0, Math.floor(ms/1000)), h = Math.floor(s/3600), m = Math.floor(s%3600/60); s = s%60;
+  return (h ? h+":"+String(m).padStart(2,"0") : m)+":"+String(s).padStart(2,"0"); }
+function dayDur(ds){ var ms = 0; S.sessions.forEach(function(x){ if (x.date===ds && x.end) ms += x.end-x.start; }); return ms; }
+function sessBar(){
+  var a = activeSess(); if (!a || LOGDATE) return "";
+  return '<div class="sessbar"><span class="grow"><span class="label">'+t("sessOn")+'</span><span class="sclock" id="sclock">'+fmtClock(Date.now()-a.start)+'</span></span>'+
+    '<button class="btn btn-accent" data-act="endSess">'+t("sessEnd")+'</button></div>';
+}
 function save(){ try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){ toast(t("cantSave")); } }
 
 /* ---------- backup ---------- */
@@ -1114,6 +1136,7 @@ function timerHtml(){
     '</section>';
 }
 function tick(){
+  var sc = document.getElementById("sclock"), sa = sc && activeSess(); if (sa) sc.textContent = fmtClock(Date.now()-sa.start);
   var pill = document.getElementById("tpill");
   if (T.running && tRemaining()<=0){
     var late = Date.now()-T.end > 3000;   /* finito mentre l'app era chiusa o in background */
@@ -1239,7 +1262,8 @@ function vHome(){
       }).join("");
       return rows ? '<div class="lgrp"><span class="lgname"><i class="dot" style="background:'+gColor(g)+';"></i>'+esc(g.name)+'</span><ul>'+rows+'</ul></div>' : "";
     }).join("");
-    hero = '<section class="hero"><span class="label">'+(last===today()?t("todayCap"):esc(t("lastWorkout", longDay(last))))+'</span>'+blocks+'</section>';
+    var hd = dayDur(last);
+    hero = '<section class="hero"><span class="label">'+(last===today()?t("todayCap"):esc(t("lastWorkout", longDay(last))))+(hd?' · '+esc(fmtDur(hd)):'')+'</span>'+blocks+'</section>';
   } else {
     hero = '<section class="hero"><span class="label">'+t("welcome")+'</span><div class="big">'+t("createOrImport")+'</div><a class="btn btn-accent" href="#/n">'+I.note+' '+t("importNotes")+'</a></section>';
   }
@@ -1252,7 +1276,7 @@ function vHome(){
   var trainedToday = last===today();
   return '<main><div class="row between" style="align-items:flex-end"><div class="brand"><h1>Ghisa</h1><span class="label">'+t("gymLog")+'</span>'+
     '<span class="row" style="margin-top:12px;gap:12px"><span class="chip">'+I.flame+t("thisWeek", nWeek)+'</span><a class="iconbtn" href="#/s" aria-label="'+t("settings")+'">'+I.gear+'</a></span></div>'+
-    bellSay(trainedToday?"flex":"hi", 104, trainedToday?t("niceWork"):GREET, "home")+'</div>'+hero+backupCard()+
+    bellSay(trainedToday?"flex":"hi", 104, trainedToday?t("niceWork"):GREET, "home")+'</div>'+sessBar()+hero+backupCard()+
     '<div class="row between" style="align-items:baseline;margin-top:4px"><h2 class="title-m">'+t("yourGroups")+'</h2><span class="mono muted" style="font-size:12px">'+tn(nEx,"ex1","exN")+'</span></div>'+
     '<div class="grid2">'+cards+'<button class="btn btn-dash gnew" data-act="newGroup">'+I.plus+t("newGroup")+'</button></div>'+
     '<a class="btn btn-plain btn-nurse" href="#/pain">'+bell("nurse",44)+t("reportPain")+'</a></main>'+navBar("home");
@@ -1286,7 +1310,7 @@ function vGroup(id){
     return mvBlock(b, g, "g", dn+'/'+b.list.length, b.list.map(row).join(""));
   }).join("");
   var pct = n? Math.round(done/n*100):0;
-  return '<main>'+topBack("#/",'<span class="dot" style="width:18px;height:18px;background:'+gColor(g)+'"></span>')+pastBanner()+
+  return '<main>'+topBack("#/",'<span class="dot" style="width:18px;height:18px;background:'+gColor(g)+'"></span>')+pastBanner()+sessBar()+
     '<div style="display:flex;flex-direction:column;gap:6px"><div class="row between" style="align-items:flex-end"><div class="grow"><span class="label">'+esc(LOGDATE ? longDay(td) : t("todayDay", longDay(td)))+'</span><h1 class="title-xl">'+esc(g.name)+'</h1></div>'+
     (n ? (done===n ? bellSay("flex",70,t("allDone")) : done ? bellSay("go",70,t("toGo", n-done)) : bellSay("hi",70,t("letsGo"))) : "")+'</div>'+
     '<div class="row" style="margin-top:6px"><div class="bar"><i style="width:'+pct+'%;background:'+gColor(g)+'"></i></div><span class="mono" style="font-weight:700;font-size:13px">'+done+'/'+n+'</span></div></div>'+
@@ -1378,7 +1402,7 @@ function vEx(id){
   var pains = recentPains(id), painNote = pains.length ? '<a class="painnote" href="#/adv/'+pains[0].id+'">'+I.zap+'<span class="grow">'+esc(t("painAt", t("areaIn")[pains[0].area], rel(pains[0].date)))+'</span><b>'+t("seeAdvice")+'</b></a>' : "";
   return '<main><div class="row"><a class="iconbtn" data-back href="'+(parentOf("#/e/"+id)||"#/g/"+f.g.id)+'" aria-label="'+t("back")+'">'+I.back+'</a>'+
     '<div class="grow"><span class="label">'+esc(f.g.name)+' · '+t("nOfM", idx, f.g.exercises.length)+'</span><h1 class="title-l">'+esc(f.ex.name)+'</h1></div></div>'+
-    pastBanner()+'<label class="field"><span class="label" style="color:var(--muted)">'+t("dayL")+'</span><input id="ldate" type="date" max="'+today()+'" value="'+td+'"></label>'+
+    pastBanner()+sessBar()+'<label class="field"><span class="label" style="color:var(--muted)">'+t("dayL")+'</span><input id="ldate" type="date" max="'+today()+'" value="'+td+'"></label>'+
     painNote+tipsHtml(f, ls)+
     '<section class="logcard gtop" style="--gc:'+gColor(f.g)+'">'+setsRow+
       (prev?'<div class="lastsets"><span class="muted">'+t("lastTimeC")+' <b>'+esc(dayLabel(prev.date))+'</b></span>'+ls.filter(function(l){ return l.date===prev.date; }).map(function(l,i){
@@ -1710,7 +1734,7 @@ function vDay(ds){
     return '<a class="painnote" href="#/adv/'+p.id+'">'+I.zap+'<span class="grow">'+esc(t("painTitle", t("areaIn")[p.area])+(f?" · "+f.ex.name:""))+'</span><b>'+t("seeAdvice")+'</b></a>';
   }).join("");
   return '<main>'+topBack("#/c")+'<div><span class="label">'+esc(dayLabel(ds))+'</span><h1 class="title-l">'+esc(longDay(ds))+'</h1></div>'+
-    '<span class="mono muted" style="font-size:12.5px">'+tn(dayLogs.length,"set1","setN")+'</span>'+
+    '<span class="mono muted" style="font-size:12.5px">'+tn(dayLogs.length,"set1","setN")+(dayDur(ds)?' · '+esc(t("durOf", fmtDur(dayDur(ds)))):'')+'</span>'+
     pains+(blocks || '<div class="empty">'+bellSay("sleep",64,"")+t("dayEmpty")+'</div>')+
     (ds<=today() ? '<button class="btn btn-accent" data-act="addToDay" data-v="'+ds+'">'+I.plus+t("addToDay")+'</button>' : '')+'</main>'+navBar("cal");
 }
@@ -1779,7 +1803,7 @@ function applyTheme(t){
 function route(){
   var h = location.hash.replace(/^#\/?/,"").split("/");
   var html;
-  chartColors();
+  chartColors(); closeStale();
   if (h[0]==="g") html = vGroup(h[1]);
   else if (h[0]==="e") html = vEx(h[1]);
   else if (h[0]==="p") html = h[1]==="g" ? vProgGroup(h[2]) : h[1]==="e" ? vProgEx(h[2]) : vProg();
@@ -1883,6 +1907,7 @@ app.addEventListener("click", function(e){
     rerender(true); }
   else if (act==="backToday"){ LOGDATE = null; rerender(true); }
   else if (act==="addToDay"){ var dd = b.getAttribute("data-v"); LOGDATE = dd===today() ? null : dd; go("#/d/"+dd+"/add"); }
+  else if (act==="endSess"){ var es = activeSess(); if (es && confirm(t("confEnd"))){ es.end = Date.now(); save(); toast(t("sessDone", fmtDur(es.end-es.start))); rerender(true); } }
   else if (act==="mvtog"){ MVOPEN[id] = !MVOPEN[id]; rerender(true); }
   else if (act==="mv"){ var fm = findEx(id); readDraft(); fm.ex.mv = b.getAttribute("data-v"); save(); rerender(true); }
   else if (act==="gcolor"){ findGroup(id).c = b.getAttribute("data-v"); save(); rerender(true); }
@@ -1891,6 +1916,7 @@ app.addEventListener("click", function(e){
   else if (act==="saveLog"){ d = readDraft();
     if (!d.reps){ toast(t("addRep")); return; }
     var ld = logDay();
+    if (!LOGDATE){ closeStale(); if (!activeSess()) S.sessions.push({id:uid(), date:ld, start:Date.now(), end:null}); }
     S.logs.push({id:uid(), exId:id, date:ld, kg:d.kg, reps:d.reps, scarse:d.scarse, t:Date.now()}); d.scarse=false; save();
     var fs = findEx(id), nd = S.logs.filter(function(l){return l.exId===id && l.date===ld;}).length, gl = setsGoal(fs.ex);
     /* dopo l'ultima serie (e le extra) non serve recuperare; nei giorni passati il recupero non ha senso */
@@ -1936,7 +1962,7 @@ app.addEventListener("change", function(e){
   if (e.target.id==="pred") PF.red = e.target.checked;
   if (e.target.id==="file" && e.target.files[0]){
     var r = new FileReader();
-    r.onload = function(){ try { var s = JSON.parse(r.result); if (!s.groups || !s.logs) throw 0; if (confirm(t("confRestore"))){ snapshot("before"); S=s; if (!S.pains) S.pains=[]; save(); toast(t("restored")); go("#/", true); route(); } } catch(err){ toast(t("badBackup")); } };
+    r.onload = function(){ try { var s = JSON.parse(r.result); if (!s.groups || !s.logs) throw 0; if (confirm(t("confRestore"))){ snapshot("before"); S=s; if (!S.pains) S.pains=[]; if (!S.sessions) S.sessions=[]; save(); toast(t("restored")); go("#/", true); route(); } } catch(err){ toast(t("badBackup")); } };
     r.readAsText(e.target.files[0]);
   }
 });
@@ -1949,6 +1975,7 @@ if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) { windo
 applyTheme(curTheme());
 S = load();
 if (!S.pains) S.pains = [];
+if (!S.sessions) S.sessions = [];
 snapshot("day");
 /* chiede al browser di non cancellare i dati dell'app quando serve spazio */
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch(e){}
