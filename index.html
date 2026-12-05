@@ -1359,6 +1359,8 @@ function recentPains(exId){ var from = daysAgo(21); return (S.pains||[]).filter(
 
 function vEx(id){
   var f = findEx(id); if (!f) return vHome();
+  /* recupero ricordato per esercizio: vale quando il timer è fermo */
+  if (!T.running && T.left==null && [60,120,180].indexOf(f.ex.rest)>=0 && T.dur!==f.ex.rest){ T.dur = f.ex.rest; tSave(); }
   var ls = logsOf(id), td = logDay(), last = ls[ls.length-1];
   var prev = ls.filter(function(l){return l.date<td;}); prev = prev[prev.length-1];
   if (!draft[id]) draft[id] = { kg: last?last.kg:10, reps: last?last.reps:10, scarse:false };
@@ -1893,9 +1895,9 @@ app.addEventListener("click", function(e){
     var fs = findEx(id), nd = S.logs.filter(function(l){return l.exId===id && l.date===ld;}).length, gl = setsGoal(fs.ex);
     /* dopo l'ultima serie (e le extra) non serve recuperare; nei giorni passati il recupero non ha senso */
     var rest = T.auto && nd<gl && !LOGDATE;
-    if (rest) timerStart(T.dur); rerender(true);
+    if (rest){ if ([60,120,180].indexOf(fs.ex.rest)>=0) T.dur = fs.ex.rest; timerStart(T.dur); } rerender(true);
     toast(nd===gl ? t("allSetsDone", gl) : t("setSaved", nd, gl)+(rest?t("restStarted"):"")); }
-  else if (act==="tset"){ T.dur = +b.getAttribute("data-v"); tSave(); timerStart(T.dur); rerender(true); }
+  else if (act==="tset"){ T.dur = +b.getAttribute("data-v"); var fr = curExId() && findEx(curExId()); if (fr){ fr.ex.rest = T.dur; save(); } tSave(); timerStart(T.dur); rerender(true); }
   else if (act==="tpause"){ if (T.running){ T.left = Math.max(0, T.end-Date.now()); T.running=false; releaseWake(); tSave(); } else if (T.left!=null){ timerStart(T.left/1000, true); } rerender(true); }
   else if (act==="tadd"){ if (T.running) T.end += 15000; else if (T.left!=null) T.left += 15000; T.total += 15000; tSave(); tick(); }
   else if (act==="tstop"){ timerStop(); rerender(true); }
