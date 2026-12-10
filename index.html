@@ -129,6 +129,7 @@ main{flex:1;padding:16px max(16px,env(safe-area-inset-left)) 20px;display:flex;f
 .tinted .spark circle{fill:#111!important;stroke:#fff}
 .gtop{border-top:8px solid var(--gc)}
 .sets{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.exalt{display:block;margin-top:2px;font-family:var(--f-mono);font-size:13px;font-weight:700;color:var(--muted)}
 .lastsets{display:flex;flex-direction:column;gap:4px;font-size:14px}.lastsets .row{gap:8px;flex-wrap:wrap}
 .sdots{display:flex;gap:5px;flex:1;min-width:0;flex-wrap:wrap}
 .sdots i{width:22px;height:22px;border:2px solid var(--line);border-radius:0;display:grid;place-items:center}
@@ -632,6 +633,8 @@ function findLib(name, gk){
 }
 /* il nome mostrato viene sempre dal catalogo, nella lingua dell'app */
 function exName(ex){ return ex.lib && LIBM[ex.lib] ? libName(LIBM[ex.lib]) : ex.name; }
+/* sottotitolo con il nome nell'altra lingua (inglese se l'app è in italiano) */
+function exAlt(ex){ var e = ex.lib && LIBM[ex.lib]; if (!e) return ""; var o = e[LANG==="it"?1:2]; return o!==libName(e) ? '<span class="exalt">'+esc(o)+'</span>' : ""; }
 /* sposta lo storico di un esercizio dentro un altro e lo elimina */
 function mergeEx(g, from, into){
   S.logs.forEach(function(l){ if (l.exId===from.id) l.exId = into.id; });
@@ -1484,7 +1487,7 @@ function vEx(id){
   }).join("")+'</div>' : "";
   var pains = recentPains(id), painNote = pains.length ? '<a class="painnote" href="#/adv/'+pains[0].id+'">'+I.zap+'<span class="grow">'+esc(t("painAt", t("areaIn")[pains[0].area], rel(pains[0].date)))+'</span><b>'+t("seeAdvice")+'</b></a>' : "";
   return '<main><div class="row"><a class="iconbtn" data-back href="'+(parentOf("#/e/"+id)||"#/g/"+f.g.id)+'" aria-label="'+t("back")+'">'+I.back+'</a>'+
-    '<div class="grow"><span class="label">'+esc(f.g.name)+' · '+t("nOfM", idx, f.g.exercises.length)+'</span><h1 class="title-l">'+esc(exName(f.ex))+'</h1></div></div>'+
+    '<div class="grow"><span class="label">'+esc(f.g.name)+' · '+t("nOfM", idx, f.g.exercises.length)+'</span><h1 class="title-l">'+esc(exName(f.ex))+'</h1>'+exAlt(f.ex)+'</div></div>'+
     pastBanner()+sessBar()+'<label class="field"><span class="label" style="color:var(--muted)">'+t("dayL")+'</span><input id="ldate" type="date" max="'+today()+'" value="'+td+'"></label>'+
     (f.ex.lib && LIBM[f.ex.lib] ? '' : '<a class="painnote" href="#/x/'+f.g.id+'/'+id+'">'+I.zap+'<span class="grow">'+esc(t("notInLib"))+'</span><b>'+t("pickFromList")+'</b></a>')+
     painNote+tipsHtml(f, ls)+
@@ -1715,7 +1718,7 @@ function vProgEx(id){
       '<div class="panel"><div class="phead">'+t("recentSess")+'</div>'+recent+'</div>';
   } else body = '<div class="empty">'+bellSay("sleep",64,"")+t("noWorkPeriod")+'</div>';
   return '<main><div class="row"><a class="iconbtn" data-back href="#/p/g/'+f.g.id+'" aria-label="'+t("back")+'">'+I.back+'</a>'+
-    '<div class="grow"><span class="label">'+esc(t("progSuffix", f.g.name))+'</span><h1 class="title-l">'+esc(exName(f.ex))+'</h1></div></div>'+
+    '<div class="grow"><span class="label">'+esc(t("progSuffix", f.g.name))+'</span><h1 class="title-l">'+esc(exName(f.ex))+'</h1>'+exAlt(f.ex)+'</div></div>'+
     metricSeg()+rangeSeg()+body+'</main>'+navBar("prog");
 }
 
