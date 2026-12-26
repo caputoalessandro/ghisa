@@ -269,6 +269,13 @@ button.prow.custom{background:var(--hero);color:#111}
 .painnote,.alert{display:flex;align-items:center;gap:10px;background:var(--bad);color:var(--bad-ink);border:var(--bw) solid var(--line);border-radius:0;box-shadow:var(--sh);padding:10px 12px;font-size:14px;font-weight:700;text-decoration:none}
 .painnote b{font-size:12px;text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;text-decoration:underline}
 .alert{align-items:flex-start}.alert p{margin:0}.alert svg{flex:none;margin-top:2px}
+.physio{display:flex;flex-direction:column;gap:10px}
+.physio p{margin:0;font-size:14px}
+.phx summary{text-transform:none;letter-spacing:0}
+.phx summary b{display:block;font-size:16px;line-height:1.25}
+.phx summary svg{flex:none}
+.phd{display:block;font-size:13px;font-weight:500}
+.phx ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14.5px}
 .agrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .agrid button{border:var(--bw) solid var(--line);border-radius:0;padding:6px;background:var(--surface);font-weight:800;font-size:14px;min-height:48px;color:var(--text)}
 .agrid button[aria-pressed="true"],.opt .seg button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
@@ -418,6 +425,13 @@ en: {
   whereHurt:"Where does it hurt?", when:"When?", inGeneral:"In general", duringEx:"During an exercise", whichEx:"Which exercise?", howBad:"How bad is it?",
   lvl1:"Mild", lvl2:"Moderate", lvl3:"Strong", redQ:"Tingling, numbness, weakness or pain spreading down the arm or leg", getAdvice:"Get advice",
   pickArea:"Choose where it hurts first", pastReports:"Your reports", delReport:"Delete report", confDelReport:"Delete this report?",
+  whichSpot:"Where exactly?", spotSkip:"Optional: it helps me choose the right exercises.",
+  physioT:"Physio exercises", phWatch:"Watch out", phMore:"Show other exercises", phk:{mob:"Mobility", iso:"Isometric", ctl:"Control", stretch:"Stretch", str:"Strength"},
+  physioHow1:"Once a day, about 10 minutes. Skip the ones that don't feel right. Tap an exercise to see how to do it.",
+  physioHow2:"Once a day, slowly and with little or no weight. Start with one or two sets. Tap an exercise to see how to do it.",
+  physioHow3:"Only the gentlest ones, and only if they don't increase the pain: today one set of each is enough. Tap an exercise to see how to do it.",
+  physioStop:"Discomfort up to 3 out of 10 is acceptable if it settles by the next day. If it goes above that, reduce the range or stop.",
+  physioRed:"With these symptoms I'm not suggesting exercises: get checked first, then a physiotherapist can choose the right ones for you.",
   painTitle:"Pain {0}", onEx:"On {0}", generalTips:"In general", whatToDo:"What to do today", takeCare:"Take it easy!", painBubble:"Tell me where it hurts",
   lvlTxt1:"Mild: you can train if it stays mild (3 out of 10 at most) and isn't worse the next day. Lower the load a little and focus on form.",
   lvlTxt2:"Moderate: cut the load by 30–50% and only use a range of motion that doesn't hurt. If it hurts during the set, drop that exercise for today.",
@@ -483,6 +497,13 @@ it: {
   whereHurt:"Dove fa male?", when:"Quando?", inGeneral:"In generale", duringEx:"Durante un esercizio", whichEx:"Quale esercizio?", howBad:"Quanto è forte?",
   lvl1:"Lieve", lvl2:"Moderato", lvl3:"Forte", redQ:"Formicolio, intorpidimento, perdita di forza o dolore che scende lungo braccio o gamba", getAdvice:"Ricevi i consigli",
   pickArea:"Prima scegli dove fa male", pastReports:"Le tue segnalazioni", delReport:"Elimina segnalazione", confDelReport:"Eliminare questa segnalazione?",
+  whichSpot:"Dove di preciso?", spotSkip:"Facoltativo: mi aiuta a scegliere gli esercizi giusti.",
+  physioT:"Esercizi di fisioterapia", phWatch:"Attenzione", phMore:"Mostra altri esercizi", phk:{mob:"Mobilità", iso:"Isometrico", ctl:"Controllo", stretch:"Allungamento", str:"Rinforzo"},
+  physioHow1:"Una volta al giorno, circa 10 minuti. Salta quelli che non ti convincono. Tocca un esercizio per vedere come si fa.",
+  physioHow2:"Una volta al giorno, lentamente e con poco o nessun peso. Comincia con una o due serie. Tocca un esercizio per vedere come si fa.",
+  physioHow3:"Solo i più delicati, e solo se non aumentano il dolore: per oggi basta una serie di ciascuno. Tocca un esercizio per vedere come si fa.",
+  physioStop:"Un fastidio fino a 3 su 10 va bene se il giorno dopo è passato. Se è più forte, riduci il movimento o fermati.",
+  physioRed:"Con questi sintomi non ti propongo esercizi: prima fatti visitare, poi un fisioterapista può scegliere quelli giusti per te.",
   painTitle:"Dolore {0}", onEx:"Su {0}", generalTips:"In generale", whatToDo:"Cosa fare oggi", takeCare:"Vacci piano!", painBubble:"Dimmi dove fa male",
   lvlTxt1:"Lieve: puoi allenarti se resta lieve (al massimo 3 su 10) e il giorno dopo non è peggiorato. Abbassa un po' il carico e cura la tecnica.",
   lvlTxt2:"Moderato: riduci il carico del 30–50% e lavora solo nell'escursione che non fa male. Se fa male durante la serie, per oggi lascia perdere quell'esercizio.",
@@ -1027,6 +1048,224 @@ function advFor(area, cat){
   var a = ADV[area], c = cat, seen = 0;
   while (c && seen++<5){ if (a[c]) return a[c]; c = ADV_PARENT[c]; }
   return null;
+}
+
+/* ---------- fisioterapia: esercizi per zona ----------
+   sp: punti precisi della zona. Per ogni esercizio: k = tipo (mob, iso, stretch, ctl, str), mx = dolore massimo con cui proporlo (1-3),
+   sp = punti per cui è più indicato, no = punti per cui va evitato, n = nome, d = dosi, s = passaggi, w = a cosa stare attenti. Testi: [inglese, italiano] */
+var SPOTS = {
+  neck:{ side:["Side / trapezius","Lato / trapezio"], base:["Base of the skull","Nuca"], turn:["When I turn","Quando giro la testa"] },
+  shoulder:{ front:["Front","Davanti"], side:["Outer side","Di lato"], back:["Back / shoulder blade","Dietro / scapola"] },
+  elbow:{ outer:["Outer side","Esterno"], inner:["Inner side","Interno"], back:["Back / triceps","Dietro / tricipite"] },
+  wrist:{ top:["Back of the wrist","Dorso"], palm:["Palm side","Lato palmo"], thumb:["Thumb side","Lato pollice"] },
+  lowback:{ bend:["When I bend forward","Se mi piego avanti"], arch:["When I arch back","Se mi inarco"], glute:["One side / glute","Di lato / gluteo"] },
+  knee:{ front:["Around the kneecap","Attorno alla rotula"], below:["Below the kneecap","Sotto la rotula"], outer:["Outer side","Lato esterno"] }
+};
+var PHYSIO = {
+  neck:[
+    {k:"mob",mx:3,sp:["turn"],n:["Slow head turns","Rotazioni lente della testa"],d:["2 × 8 per side","2 × 8 per lato"],
+      s:[["Sit tall, shoulders relaxed.","Siediti dritto, spalle rilassate."],["Turn your head to one side as far as is comfortable, hold 2 seconds, come back and change side.","Gira la testa da un lato finché è comodo, tieni 2 secondi, torna al centro e cambia lato."]],
+      w:["Don't force the end of the movement.","Non forzare la fine del movimento."]},
+    {k:"ctl",mx:3,sp:["base"],n:["Chin tucks","Retrazione del mento"],d:["2 × 10, hold 3–5 s","2 × 10, tieni 3–5 s"],
+      s:[["Look straight ahead, sitting or lying on your back.","Guarda dritto davanti a te, da seduto o sdraiato sulla schiena."],["Slide the chin straight back, as if making a double chin, without tilting the head.","Porta il mento indietro in orizzontale, come per fare il doppio mento, senza inclinare la testa."]],
+      w:["It's a small movement: the front of the throat stays soft.","È un movimento piccolo: la gola resta morbida."]},
+    {k:"iso",mx:3,sp:["side","turn"],n:["Isometric side press","Isometrica laterale con la mano"],d:["5 × 10 s per side","5 × 10 s per lato"],
+      s:[["Rest your palm on the side of your head, above the ear.","Appoggia il palmo sul lato della testa, sopra l'orecchio."],["Push the head gently into the hand while the hand resists: the head doesn't move.","Spingi piano la testa contro la mano, che resiste: la testa non si muove."]],
+      w:["Use about 20–30% of your strength and keep breathing.","Usa circa il 20–30% della forza e continua a respirare."]},
+    {k:"stretch",mx:2,sp:["side"],n:["Upper trapezius stretch","Allungamento del trapezio"],d:["3 × 30 s per side","3 × 30 s per lato"],
+      s:[["Sit and hold the edge of the chair with one hand to keep that shoulder down.","Da seduto tieni il bordo della sedia con una mano, così quella spalla resta bassa."],["Tilt the ear towards the opposite shoulder until you feel a light stretch.","Inclina l'orecchio verso la spalla opposta finché senti tirare leggermente."]],
+      w:["Don't pull the head with your hand.","Non tirare la testa con la mano."]},
+    {k:"stretch",mx:2,sp:["base","side"],n:["Levator scapulae stretch","Allungamento dell'elevatore della scapola"],d:["3 × 30 s per side","3 × 30 s per lato"],
+      s:[["Turn your head about 45° to one side.","Gira la testa di circa 45° da un lato."],["Look down towards your armpit until you feel the back of the opposite side of the neck stretch.","Guarda in basso verso l'ascella finché senti allungare la parte posteriore del collo dal lato opposto."]],
+      w:["Light tension only, never pain.","Solo tensione leggera, mai dolore."]},
+    {k:"mob",mx:2,sp:["base","turn"],n:["Upper back rotations on all fours","Rotazioni del dorso in quadrupedia"],d:["2 × 8 per side","2 × 8 per lato"],
+      s:[["On all fours, place one hand behind your head.","A quattro zampe, metti una mano dietro la testa."],["Bring the elbow towards the opposite arm, then open it towards the ceiling, following with your chest.","Porta il gomito verso il braccio opposto, poi aprilo verso il soffitto seguendo con il petto."]],
+      w:["The movement comes from the upper back, not the neck.","Il movimento parte dal dorso, non dal collo."]},
+    {k:"str",mx:1,sp:["side","base"],n:["Band pull-aparts","Aperture con elastico"],d:["3 × 12–15","3 × 12–15"],
+      s:[["Hold a light band in front of your chest with straight arms.","Tieni un elastico leggero davanti al petto a braccia tese."],["Open the arms by bringing the shoulder blades together, then return slowly.","Apri le braccia avvicinando le scapole, poi torna lentamente."]],
+      w:["Shoulders away from the ears.","Spalle lontane dalle orecchie."]}
+  ],
+  shoulder:[
+    {k:"mob",mx:3,sp:["side","front"],n:["Pendulum","Pendolo"],d:["2 × 1 min","2 × 1 min"],
+      s:[["Lean forward with the healthy arm on a table and let the other arm hang.","Piegati in avanti con il braccio sano su un tavolo e lascia penzolare l'altro."],["Sway your body to make the arm swing in small circles, then back and forth.","Dondola il corpo per far oscillare il braccio in piccoli cerchi, poi avanti e indietro."]],
+      w:["The arm stays completely relaxed.","Il braccio resta del tutto rilassato."]},
+    {k:"iso",mx:3,sp:["side","back"],n:["Isometric external rotation at the wall","Rotazione esterna isometrica al muro"],d:["5 × 20–30 s","5 × 20–30 s"],
+      s:[["Stand side-on to a wall, elbow by your side and bent at 90°.","Mettiti di fianco a un muro, gomito al fianco e piegato a 90°."],["Press the back of the hand into the wall without moving the arm.","Premi il dorso della mano contro il muro senza muovere il braccio."]],
+      w:["Start light: the pain must not increase while you push.","Parti piano: il dolore non deve aumentare mentre spingi."]},
+    {k:"iso",mx:3,sp:["front"],n:["Isometric internal rotation at a door frame","Rotazione interna isometrica allo stipite"],d:["5 × 20–30 s","5 × 20–30 s"],
+      s:[["Elbow by your side at 90°, palm against a door frame.","Gomito al fianco a 90°, palmo contro lo stipite di una porta."],["Press the palm inwards without moving the arm.","Premi il palmo verso l'interno senza muovere il braccio."]],
+      w:["Keep the shoulder from rolling forward.","Non far ruotare la spalla in avanti."]},
+    {k:"ctl",mx:3,sp:["back"],n:["Shoulder blade squeezes","Retrazione delle scapole"],d:["2 × 12, hold 5 s","2 × 12, tieni 5 s"],
+      s:[["Stand or sit tall, arms by your sides.","In piedi o seduto dritto, braccia lungo i fianchi."],["Bring the shoulder blades gently back and down, hold, release.","Porta piano le scapole indietro e in basso, tieni, rilascia."]],
+      w:["Don't arch your lower back.","Non inarcare la bassa schiena."]},
+    {k:"ctl",mx:2,sp:["side","front"],n:["Wall slides","Scivolamenti al muro"],d:["3 × 10","3 × 10"],
+      s:[["Face a wall with your forearms resting on it.","Di fronte a un muro, appoggia gli avambracci."],["Slide the forearms up while pushing gently into the wall, then come down slowly.","Fai salire gli avambracci spingendo leggermente contro il muro, poi scendi piano."]],
+      w:["Go up only as far as it doesn't hurt.","Sali solo finché non fa male."]},
+    {k:"stretch",mx:2,sp:["back"],n:["Cross-body stretch","Allungamento della spalla posteriore"],d:["3 × 30 s per side","3 × 30 s per lato"],
+      s:[["Bring the arm across your chest at shoulder height.","Porta il braccio davanti al petto, all'altezza della spalla."],["With the other hand, pull it gently towards you above the elbow.","Con l'altra mano avvicinalo piano, tenendolo sopra il gomito."]],
+      w:["You should feel it behind the shoulder: if it pinches in front, lower the arm or skip it.","Devi sentirlo dietro la spalla: se pizzica davanti, abbassa il braccio o saltalo."]},
+    {k:"str",mx:2,sp:["side","back"],n:["Band external rotation","Rotazione esterna con elastico"],d:["3 × 12–15","3 × 12–15"],
+      s:[["Elbow by your side at 90°, with a folded towel between arm and body.","Gomito al fianco a 90°, con un asciugamano piegato tra braccio e busto."],["Rotate the forearm outwards against a light band, then return in 3 seconds.","Ruota l'avambraccio verso l'esterno contro un elastico leggero, poi torna in 3 secondi."]],
+      w:["The elbow stays still.","Il gomito resta fermo."]},
+    {k:"str",mx:1,sp:["back","side"],n:["Prone Y raise","Alzate a Y da prono"],d:["3 × 8–10","3 × 8–10"],
+      s:[["Lie face down on an incline bench, arms hanging, thumbs up.","Sdraiati a pancia in giù su una panca inclinata, braccia giù, pollici in su."],["Raise the arms in a Y without weight, moving the shoulder blades too, and lower slowly.","Solleva le braccia a Y senza pesi, muovendo anche le scapole, e scendi piano."]],
+      w:["Don't shrug towards the ears.","Non alzare le spalle verso le orecchie."]},
+    {k:"str",mx:1,sp:["front"],n:["Push-up plus at the wall","Push-up plus al muro"],d:["3 × 12","3 × 12"],
+      s:[["Hands on the wall at chest height, arms straight.","Mani al muro all'altezza del petto, braccia tese."],["Without bending the elbows, push the wall away so the shoulder blades spread, then let them come back together.","Senza piegare i gomiti, allontana il muro facendo aprire le scapole, poi lasciale riavvicinare."]],
+      w:["Slow movement, ribs down.","Movimento lento, costole giù."]}
+  ],
+  elbow:[
+    {k:"mob",mx:3,sp:["back"],n:["Elbow bends without weight","Flesso-estensione senza peso"],d:["2 × 15","2 × 15"],
+      s:[["Rest the upper arm on a table.","Appoggia il braccio su un tavolo."],["Bend and straighten the elbow slowly, in the range that doesn't hurt.","Piega e distendi il gomito lentamente, nell'escursione che non fa male."]],
+      w:["Don't snap it straight.","Non distenderlo di scatto."]},
+    {k:"iso",mx:3,sp:["outer"],n:["Isometric wrist extension","Estensione isometrica del polso"],d:["5 × 30 s","5 × 30 s"],
+      s:[["Forearm on a table, palm down, elbow bent.","Avambraccio su un tavolo, palmo in giù, gomito piegato."],["Try to lift the back of the hand while the other hand blocks it.","Prova a sollevare il dorso della mano mentre l'altra mano lo blocca."]],
+      w:["Medium effort at most; the wrist doesn't move.","Sforzo al massimo medio; il polso non si muove."]},
+    {k:"iso",mx:3,sp:["inner"],n:["Isometric wrist flexion","Flessione isometrica del polso"],d:["5 × 30 s","5 × 30 s"],
+      s:[["Forearm on a table, palm up, elbow bent.","Avambraccio su un tavolo, palmo in su, gomito piegato."],["Try to bend the wrist upwards while the other hand blocks it.","Prova a piegare il polso verso l'alto mentre l'altra mano lo blocca."]],
+      w:["Medium effort at most; the wrist doesn't move.","Sforzo al massimo medio; il polso non si muove."]},
+    {k:"iso",mx:3,sp:["back"],n:["Isometric triceps press","Spinta isometrica del tricipite"],d:["5 × 30 s","5 × 30 s"],
+      s:[["Sit with the elbow at 90° and the fist on a table.","Da seduto, gomito a 90° e pugno appoggiato sul tavolo."],["Press the fist down into the table without moving the arm.","Premi il pugno verso il basso contro il tavolo senza muovere il braccio."]],
+      w:["Build the push up gradually.","Aumenta la spinta gradualmente."]},
+    {k:"stretch",mx:2,sp:["outer"],n:["Forearm extensor stretch","Allungamento degli estensori"],d:["3 × 30 s","3 × 30 s"],
+      s:[["Arm straight in front of you, palm down.","Braccio teso davanti a te, palmo in giù."],["With the other hand, bend the hand down towards you.","Con l'altra mano piega la mano verso il basso e verso di te."]],
+      w:["If it stings on the bone, bend the elbow a little.","Se punge sull'osso, piega un po' il gomito."]},
+    {k:"stretch",mx:2,sp:["inner"],n:["Forearm flexor stretch","Allungamento dei flessori"],d:["3 × 30 s","3 × 30 s"],
+      s:[["Arm straight in front of you, palm up.","Braccio teso davanti a te, palmo in su."],["With the other hand, bring the fingers gently down and back.","Con l'altra mano porta piano le dita verso il basso e indietro."]],
+      w:["Stop if your fingers tingle.","Fermati se senti formicolio alle dita."]},
+    {k:"ctl",mx:2,sp:["outer","inner"],n:["Hammer rotations","Rotazioni con il martello"],d:["3 × 10 per side","3 × 10 per lato"],
+      s:[["Forearm on a table with the hand past the edge, holding a hammer or a dumbbell by one end.","Avambraccio sul tavolo con la mano oltre il bordo, tieni un martello o un manubrio da un'estremità."],["Slowly rotate the palm up, then down.","Ruota lentamente il palmo verso l'alto, poi verso il basso."]],
+      w:["Shorten the grip to make it lighter.","Impugna più vicino alla testa per renderlo più leggero."]},
+    {k:"str",mx:2,sp:["outer"],n:["Eccentric wrist extension","Estensione eccentrica del polso"],d:["3 × 12–15, lower in 4 s","3 × 12–15, scendi in 4 s"],
+      s:[["Forearm on a table, palm down, 1–2 kg dumbbell with the hand past the edge.","Avambraccio sul tavolo, palmo in giù, manubrio da 1–2 kg con la mano oltre il bordo."],["Lift the wrist with the help of the other hand, then lower slowly with one hand only.","Solleva il polso aiutandoti con l'altra mano, poi scendi lentamente con una mano sola."]],
+      w:["Add weight only when it stays easy for a week.","Aumenta il peso solo quando resta facile per una settimana."]},
+    {k:"str",mx:2,sp:["inner"],n:["Eccentric wrist flexion","Flessione eccentrica del polso"],d:["3 × 12–15, lower in 4 s","3 × 12–15, scendi in 4 s"],
+      s:[["Forearm on a table, palm up, 1–2 kg dumbbell with the hand past the edge.","Avambraccio sul tavolo, palmo in su, manubrio da 1–2 kg con la mano oltre il bordo."],["Bend the wrist up with the help of the other hand, then lower slowly with one hand only.","Piega il polso verso l'alto aiutandoti con l'altra mano, poi scendi lentamente con una mano sola."]],
+      w:["Don't let the weight roll onto your fingers.","Non far rotolare il peso sulle dita."]},
+    {k:"str",mx:1,sp:["back"],n:["Slow band pushdown","Pushdown lento con elastico"],d:["3 × 15, return in 4 s","3 × 15, ritorno in 4 s"],
+      s:[["Light band fixed up high, elbows by your sides.","Elastico leggero fissato in alto, gomiti ai fianchi."],["Straighten the arms without locking, then return slowly.","Distendi le braccia senza bloccare, poi torna lentamente."]],
+      w:["Stop just before full extension.","Fermati poco prima della distensione completa."]}
+  ],
+  wrist:[
+    {k:"mob",mx:3,sp:["top","palm"],n:["Wrist bends without weight","Flesso-estensione del polso"],d:["2 × 15","2 × 15"],
+      s:[["Forearm on a table, hand past the edge.","Avambraccio sul tavolo, mano oltre il bordo."],["Move the hand up and down slowly, with loose fingers.","Muovi la mano su e giù lentamente, con le dita morbide."]],
+      w:["Stay in the pain-free range.","Resta nell'escursione senza dolore."]},
+    {k:"mob",mx:3,sp:["palm"],n:["Tendon glides","Scorrimento dei tendini"],d:["2 × 8","2 × 8"],
+      s:[["Start with straight fingers.","Parti con le dita tese."],["Move slowly to a hook (only the fingertips bent), then a full fist, then straight again.","Passa lentamente a uncino (solo le ultime falangi piegate), poi a pugno chiuso, poi di nuovo dita tese."]],
+      w:["Don't squeeze the fist hard.","Non stringere forte il pugno."]},
+    {k:"iso",mx:3,sp:["thumb"],n:["Isometric thumb press","Spinta isometrica del pollice"],d:["5 × 15–20 s","5 × 15–20 s"],
+      s:[["Hand on its side, thumb up.","Mano di taglio, pollice in su."],["Push the thumb gently outwards against a finger of the other hand, without moving it.","Spingi piano il pollice verso l'esterno contro un dito dell'altra mano, senza muoverlo."]],
+      w:["Wrist straight, light effort.","Polso dritto, sforzo leggero."]},
+    {k:"iso",mx:3,sp:["top","palm"],n:["Isometric holds in neutral","Isometrica a polso neutro"],d:["4 × 20 s per direction","4 × 20 s per direzione"],
+      s:[["Make a loose fist with the wrist straight.","Chiudi il pugno senza stringere, polso dritto."],["With the other hand, push the fist down and then up while the wrist resists without moving.","Con l'altra mano spingi il pugno in giù e poi in su, mentre il polso resiste senza muoversi."]],
+      w:["Increase the push gradually.","Aumenta la spinta gradualmente."]},
+    {k:"stretch",mx:2,sp:["palm"],n:["Prayer stretch","Allungamento a preghiera"],d:["3 × 30 s","3 × 30 s"],
+      s:[["Palms together in front of your chest.","Palmi uniti davanti al petto."],["Lower the hands keeping the palms together until you feel a light stretch.","Abbassa le mani tenendo i palmi uniti finché senti tirare leggermente."]],
+      w:["Stop if your fingers tingle or the back of the wrist pinches.","Fermati se le dita formicolano o se il dorso del polso pizzica."]},
+    {k:"ctl",mx:2,sp:["thumb","top"],n:["Palm up, palm down","Palmo su, palmo giù"],d:["3 × 10","3 × 10"],
+      s:[["Elbow by your side at 90°, holding a light dumbbell or a bottle by one end.","Gomito al fianco a 90°, tieni un manubrio leggero o una bottiglia da un'estremità."],["Rotate slowly until the palm is up, then down.","Ruota lentamente finché il palmo è in su, poi in giù."]],
+      w:["The wrist stays in line with the forearm.","Il polso resta in linea con l'avambraccio."]},
+    {k:"str",mx:2,sp:["top"],n:["Light wrist extensions","Estensioni leggere del polso"],d:["3 × 15, lower in 3 s","3 × 15, scendi in 3 s"],
+      s:[["Forearm on a table, palm down, 0.5–1 kg.","Avambraccio sul tavolo, palmo in giù, 0,5–1 kg."],["Raise the back of the hand up to level, then lower slowly.","Solleva il dorso della mano fino all'orizzontale, poi scendi lentamente."]],
+      w:["Don't go beyond level if it pinches.","Se pizzica, non superare l'orizzontale."]},
+    {k:"str",mx:1,sp:["thumb"],n:["Light hammer raises","Inclinazioni a martello leggere"],d:["3 × 12","3 × 12"],
+      s:[["Forearm on a table, thumb up, light weight with the hand past the edge.","Avambraccio sul tavolo, pollice in su, peso leggero con la mano oltre il bordo."],["Raise the thumb towards the ceiling moving only the wrist, then lower slowly.","Porta il pollice verso il soffitto muovendo solo il polso, poi scendi lentamente."]],
+      w:["Small range: skip it if it hurts at the base of the thumb.","Escursione piccola: saltalo se fa male alla base del pollice."]},
+    {k:"str",mx:1,sp:["palm","top"],n:["Ball squeeze and finger opening","Presa della pallina e apertura delle dita"],d:["2 × 12 each","2 × 12 ciascuno"],
+      s:[["Squeeze a soft ball for 3 seconds with the wrist straight.","Stringi una pallina morbida per 3 secondi a polso dritto."],["Then put a rubber band around your fingers and open them slowly.","Poi metti un elastico attorno alle dita e aprile lentamente."]],
+      w:["Half strength is enough.","Basta metà della forza."]}
+  ],
+  lowback:[
+    {k:"mob",mx:3,sp:["bend","arch"],n:["Cat-camel","Gatto-cammello"],d:["2 × 8, slowly","2 × 8, lentamente"],
+      s:[["On all fours, hands under the shoulders, knees under the hips.","A quattro zampe, mani sotto le spalle e ginocchia sotto le anche."],["Round the back gently, then let it sink the other way, without reaching the limit.","Curva piano la schiena, poi lasciala scendere nel verso opposto, senza arrivare al limite."]],
+      w:["It's to loosen up, not to stretch.","Serve a sciogliere, non ad allungare."]},
+    {k:"mob",mx:3,sp:["glute","arch"],n:["Knee rocks lying down","Rotazioni delle ginocchia da sdraiato"],d:["2 × 10 per side","2 × 10 per lato"],
+      s:[["On your back, knees bent, feet on the floor.","Sulla schiena, ginocchia piegate, piedi a terra."],["Let the knees drop slowly to one side, then the other, shoulders on the floor.","Lascia scendere piano le ginocchia da un lato e poi dall'altro, spalle a terra."]],
+      w:["Go only as far as it is comfortable.","Arriva solo fin dove è comodo."]},
+    {k:"mob",mx:3,sp:["bend"],no:["arch"],n:["Prone press-up on the elbows","Estensione da prono sui gomiti"],d:["2 × 8, hold 3 s","2 × 8, tieni 3 s"],
+      s:[["Lie face down, elbows under the shoulders.","Sdraiati a pancia in giù, gomiti sotto le spalle."],["Raise your chest leaning on the forearms, with hips on the floor and glutes relaxed.","Solleva il petto appoggiandoti sugli avambracci, bacino a terra e glutei rilassati."]],
+      w:["Stop if the pain increases or moves down towards the leg.","Fermati se il dolore aumenta o scende verso la gamba."]},
+    {k:"mob",mx:3,sp:["arch"],no:["bend"],n:["Single knee to chest","Ginocchio al petto"],d:["3 × 20 s per side","3 × 20 s per lato"],
+      s:[["On your back, one foot on the floor.","Sulla schiena, un piede a terra."],["Hug the other knee and bring it gently towards your chest.","Abbraccia l'altro ginocchio e portalo piano verso il petto."]],
+      w:["No bouncing; keep breathing.","Niente molleggi; continua a respirare."]},
+    {k:"ctl",mx:3,sp:["arch","bend"],n:["Pelvic tilts","Basculamento del bacino"],d:["2 × 12, hold 5 s","2 × 12, tieni 5 s"],
+      s:[["On your back, knees bent.","Sulla schiena, ginocchia piegate."],["Flatten the lower back towards the floor by tightening the abs, hold, release.","Avvicina la bassa schiena al pavimento contraendo l'addome, tieni, rilascia."]],
+      w:["Don't push with your feet.","Non spingere con i piedi."]},
+    {k:"stretch",mx:2,sp:["glute"],n:["Figure-four stretch","Allungamento del gluteo a quattro"],d:["3 × 30 s per side","3 × 30 s per lato"],
+      s:[["On your back, rest one ankle on the opposite knee.","Sulla schiena, appoggia una caviglia sul ginocchio opposto."],["Bring the supporting thigh towards you until you feel the glute stretch.","Avvicina a te la coscia di sotto finché senti allungare il gluteo."]],
+      w:["No pain in the knee or tingling in the leg.","Niente dolore al ginocchio né formicolio alla gamba."]},
+    {k:"stretch",mx:2,sp:["arch"],n:["Kneeling hip flexor stretch","Allungamento dei flessori dell'anca"],d:["3 × 30 s per side","3 × 30 s per lato"],
+      s:[["Kneel on one knee, the other foot in front.","In ginocchio su una gamba, l'altro piede davanti."],["Squeeze the glute of the back leg and shift the pelvis slightly forward.","Stringi il gluteo della gamba dietro e sposta leggermente il bacino in avanti."]],
+      w:["Don't arch your back: the stretch is at the front of the hip.","Non inarcare la schiena: deve tirare davanti all'anca."]},
+    {k:"ctl",mx:2,sp:["bend","glute"],n:["Bird dog","Bird dog"],d:["3 × 6 per side, hold 8 s","3 × 6 per lato, tieni 8 s"],
+      s:[["On all fours, back neutral.","A quattro zampe, schiena neutra."],["Extend one arm and the opposite leg without moving the pelvis.","Distendi un braccio e la gamba opposta senza muovere il bacino."]],
+      w:["If you lose balance, move only the leg.","Se perdi l'equilibrio, muovi solo la gamba."]},
+    {k:"ctl",mx:2,sp:["arch"],n:["Dead bug","Dead bug"],d:["3 × 6–8 per side","3 × 6–8 per lato"],
+      s:[["On your back, arms up, hips and knees at 90°.","Sulla schiena, braccia in alto, anche e ginocchia a 90°."],["Lower one arm and the opposite leg slowly while breathing out, then change side.","Abbassa piano un braccio e la gamba opposta mentre espiri, poi cambia lato."]],
+      w:["Lower only as far as the back stays still.","Scendi solo finché la schiena resta ferma."]},
+    {k:"iso",mx:2,sp:["glute"],n:["Side plank on the knees","Plank laterale sulle ginocchia"],d:["4 × 10–15 s per side","4 × 10–15 s per lato"],
+      s:[["On your side, elbow under the shoulder, knees bent.","Sul fianco, gomito sotto la spalla, ginocchia piegate."],["Lift the hips until shoulders, hips and knees are in line.","Solleva il bacino finché spalle, anche e ginocchia sono in linea."]],
+      w:["Several short holds are better than one long one.","Meglio più tenute brevi che una lunga."]},
+    {k:"str",mx:2,sp:["glute","bend"],n:["Glute bridge","Ponte glutei"],d:["3 × 12, hold 2 s","3 × 12, tieni 2 s"],
+      s:[["On your back, knees bent, feet hip-width.","Sulla schiena, ginocchia piegate, piedi larghi come le anche."],["Squeeze the glutes and raise the hips, without arching.","Stringi i glutei e solleva il bacino, senza inarcare."]],
+      w:["You should feel the glutes, not the lower back.","Devi sentire i glutei, non la bassa schiena."]}
+  ],
+  knee:[
+    {k:"mob",mx:3,sp:["front","below","outer"],n:["Heel slides","Scivolamento del tallone"],d:["2 × 12","2 × 12"],
+      s:[["On your back with your legs straight.","Sulla schiena con le gambe distese."],["Slide the heel towards the glute, bending the knee as far as is comfortable, and return.","Fai scivolare il tallone verso il gluteo piegando il ginocchio finché è comodo, e torna."]],
+      w:["Don't force the bend.","Non forzare la piega."]},
+    {k:"iso",mx:3,sp:["front"],n:["Quad sets","Contrazione isometrica del quadricipite"],d:["3 × 10, hold 5 s","3 × 10, tieni 5 s"],
+      s:[["Sit with the leg straight and a rolled towel under the knee.","Seduto con la gamba distesa e un asciugamano arrotolato sotto il ginocchio."],["Press the knee down into the towel by tightening the thigh.","Schiaccia il ginocchio sull'asciugamano contraendo la coscia."]],
+      w:["The kneecap moves up slightly: it should not hurt.","La rotula sale leggermente: non deve fare male."]},
+    {k:"str",mx:3,sp:["front","below"],n:["Straight leg raises","Sollevamento a gamba tesa"],d:["3 × 10 per side","3 × 10 per lato"],
+      s:[["On your back, one knee bent, the other leg straight.","Sulla schiena, un ginocchio piegato e l'altra gamba distesa."],["Tighten the thigh, raise the straight leg to the height of the other knee, lower slowly.","Contrai la coscia, solleva la gamba tesa fino all'altezza dell'altro ginocchio, scendi piano."]],
+      w:["Keep the lower back still.","Tieni ferma la bassa schiena."]},
+    {k:"ctl",mx:3,sp:["outer","front"],n:["Clamshells","Conchiglia (clamshell)"],d:["3 × 12 per side","3 × 12 per lato"],
+      s:[["On your side, hips and knees bent, feet together.","Sul fianco, anche e ginocchia piegate, piedi uniti."],["Open the top knee without rolling the pelvis back, then close slowly.","Apri il ginocchio di sopra senza far ruotare indietro il bacino, poi chiudi piano."]],
+      w:["You should feel the side of the glute.","Devi sentire il lato del gluteo."]},
+    {k:"iso",mx:2,sp:["below"],n:["Wall sit","Sedia al muro"],d:["5 × 30–45 s","5 × 30–45 s"],
+      s:[["Back against the wall, feet forward.","Schiena al muro, piedi in avanti."],["Slide down to a pain-free angle (not below 90°) and hold.","Scendi fino a un angolo che non fa male (non sotto i 90°) e tieni."]],
+      w:["If it hurts, stay higher.","Se fa male, resta più in alto."]},
+    {k:"stretch",mx:2,sp:["front","below"],n:["Quadriceps stretch on your side","Allungamento del quadricipite sul fianco"],d:["3 × 30 s per side","3 × 30 s per lato"],
+      s:[["Lie on your side and hold the ankle of the top leg.","Sdraiati sul fianco e prendi la caviglia della gamba di sopra."],["Bring the heel towards the glute keeping the knees close together.","Porta il tallone verso il gluteo tenendo le ginocchia vicine."]],
+      w:["You should feel the thigh, not pressure on the kneecap.","Deve tirare la coscia, senza pressione sulla rotula."]},
+    {k:"stretch",mx:2,sp:["outer"],n:["Outer hip stretch, standing","Allungamento del lato esterno dell'anca"],d:["3 × 30 s per side","3 × 30 s per lato"],
+      s:[["Stand by a wall and cross the painful leg behind the other.","In piedi vicino a un muro, incrocia la gamba che fa male dietro l'altra."],["Push the hip out towards the side of the back leg and lean the torso the other way.","Spingi l'anca in fuori dal lato della gamba dietro e inclina il busto dall'altra parte."]],
+      w:["You should feel the hip, not the knee.","Devi sentirlo sull'anca, non sul ginocchio."]},
+    {k:"str",mx:2,sp:["outer"],n:["Side-lying leg raises","Abduzioni sul fianco"],d:["3 × 12 per side","3 × 12 per lato"],
+      s:[["On your side, bottom leg bent, top leg straight and slightly back.","Sul fianco, gamba di sotto piegata, quella di sopra distesa e un po' indietro."],["Raise it about 30 cm with the toes pointing forward, lower in 3 seconds.","Sollevala di circa 30 cm con la punta rivolta in avanti, scendi in 3 secondi."]],
+      w:["Don't roll the pelvis backwards.","Non ruotare il bacino all'indietro."]},
+    {k:"ctl",mx:1,sp:["front","outer"],n:["Slow step-downs","Discesa lenta dal gradino"],d:["3 × 8 per side","3 × 8 per lato"],
+      s:[["Stand on a low step (10–15 cm) on one leg.","In piedi su un gradino basso (10–15 cm) su una gamba sola."],["Bend the knee slowly until the other heel touches the floor, then go back up.","Piega lentamente il ginocchio finché l'altro tallone sfiora terra, poi risali."]],
+      w:["Knee in line with the second toe, pelvis level.","Ginocchio in linea con il secondo dito, bacino orizzontale."]},
+    {k:"str",mx:1,sp:["below"],n:["Slow squats to a chair","Squat lento alla sedia"],d:["3 × 10, 3 s down and 3 s up","3 × 10, 3 s giù e 3 s su"],
+      s:[["Stand in front of a chair, feet shoulder-width.","In piedi davanti a una sedia, piedi larghi come le spalle."],["Lower until you touch the chair, without dropping, and rise at the same speed.","Scendi fino a sfiorare la sedia senza lasciarti cadere e risali alla stessa velocità."]],
+      w:["Use a higher seat if it hurts.","Usa una seduta più alta se fa male."]}
+  ]
+};
+var PH_N = 4, PH_KINDS = ["mob","iso","ctl","stretch","str"];
+/* esercizi adatti a una segnalazione: prima quelli per il punto preciso, alternando i tipi */
+function physioFor(p){
+  var pool = PHYSIO[p.area].filter(function(x){ return x.mx>=p.level && !(p.spot && x.no && x.no.indexOf(p.spot)>=0); }), out = [];
+  function mix(list){
+    var by = PH_KINDS.map(function(k){ return list.filter(function(x){ return x.k===k; }); });
+    while (by.some(function(q){ return q.length; })) by.forEach(function(q){ if (q.length) out.push(q.shift()); });
+  }
+  function hit(x){ return !!p.spot && x.sp.indexOf(p.spot)>=0; }
+  mix(pool.filter(hit)); mix(pool.filter(function(x){ return !hit(x); }));
+  return out;
+}
+var PHP = { id:null, from:0 };
+function physioHtml(p){
+  var i = LANG==="it"?1:0, all = physioFor(p), from = PHP.id===p.id ? PHP.from : 0;
+  var shown = all.slice(from, from+PH_N);
+  return '<section class="physio" id="physio"><h2 class="title-m">'+t("physioT")+'</h2>'+
+    '<p class="muted">'+esc(t("physioHow"+p.level))+'</p>'+
+    shown.map(function(x){
+      return '<details class="tips phx"><summary><span class="grow"><span class="label">'+t("phk")[x.k]+'</span><b>'+esc(x.n[i])+'</b><span class="mono phd">'+esc(x.d[i])+'</span></span>'+I.down+'</summary><div class="tipsbody"><ol>'+
+        x.s.map(function(s){ return '<li>'+esc(s[i])+'</li>'; }).join("")+'</ol><div class="hint"><span class="label">'+t("phWatch")+'</span><p>'+esc(x.w[i])+'</p></div></div></details>'; }).join("")+
+    (all.length>PH_N ? '<button class="btn btn-plain" data-act="phmore" data-id="'+p.id+'">'+t("phMore")+'</button>' : '')+
+    '<p class="muted">'+esc(t("physioStop"))+'</p></section>';
 }
 
 /* ---------- dati ---------- */
@@ -1837,19 +2076,21 @@ function vDayAdd(ds){
 
 /* ---------- dolori: segnalazione e consigli ---------- */
 var PF = { area:null, exId:null, mode:"gen", level:1, red:false, from:null };
+function spotName(area, k){ var s = k && SPOTS[area][k]; return s ? L([s])[0] : ""; }
 function vPain(exId){
   if (PF.from!==(exId||"")){ PF = { area:null, exId:exId||null, mode:exId?"ex":"gen", level:1, red:false, from:exId||"" }; }
   var areas = AREAS.map(function(a){ return '<button data-act="parea" data-v="'+a+'" aria-pressed="'+(PF.area===a)+'">'+t("areas")[a]+'</button>'; }).join("");
+  var spots = PF.area ? '<h2 class="title-m">'+t("whichSpot")+'</h2><p class="muted" style="margin:0;font-size:14px">'+t("spotSkip")+'</p><div class="agrid" role="group" aria-label="'+t("whichSpot")+'">'+Object.keys(SPOTS[PF.area]).map(function(k){ return '<button data-act="pspot" data-v="'+k+'" aria-pressed="'+(PF.spot===k)+'">'+esc(spotName(PF.area,k))+'</button>'; }).join("")+'</div>' : '';
   var opts = S.groups.map(function(g){ return '<optgroup label="'+esc(g.name)+'">'+g.exercises.map(function(ex){ return '<option value="'+ex.id+'"'+(PF.exId===ex.id?' selected':'')+'>'+esc(exName(ex))+'</option>'; }).join("")+'</optgroup>'; }).join("");
   var lv = [1,2,3].map(function(l){ return '<button data-act="plvl" data-v="'+l+'" aria-pressed="'+(PF.level===l)+'">'+t("lvl"+l)+'</button>'; }).join("");
   var past = (S.pains||[]).slice().sort(function(a,b){ return b.t-a.t; }).slice(0,8).map(function(p){
     var f = p.exId && findEx(p.exId);
-    return '<div class="prow"><a class="grow" href="#/adv/'+p.id+'" style="color:inherit;text-decoration:none"><b style="display:block">'+esc(t("areas")[p.area])+(f?' · '+esc(exName(f.ex)):'')+'</b><span class="mono muted" style="font-size:12px">'+esc(dayLabel(p.date))+' · '+t("lvl"+p.level)+'</span></a>'+
+    return '<div class="prow"><a class="grow" href="#/adv/'+p.id+'" style="color:inherit;text-decoration:none"><b style="display:block">'+esc(t("areas")[p.area])+(p.spot?' · '+esc(spotName(p.area,p.spot)):'')+(f?' · '+esc(exName(f.ex)):'')+'</b><span class="mono muted" style="font-size:12px">'+esc(dayLabel(p.date))+' · '+t("lvl"+p.level)+'</span></a>'+
       '<button class="x" data-act="delPain" data-id="'+p.id+'" aria-label="'+t("delReport")+'">'+I.x+'</button></div>';
   }).join("");
   return '<main>'+topBack(exId ? "#/e/"+exId : "#/")+
     '<div class="row between" style="align-items:flex-end"><div class="grow"><span class="label">'+t("painQ")+'</span><h1 class="title-l">'+t("reportPain")+'</h1></div>'+bellSay("nurse",72,t("painBubble"))+'</div>'+
-    '<section class="opt"><h2 class="title-m">'+t("whereHurt")+'</h2><div class="agrid" role="group">'+areas+'</div></section>'+
+    '<section class="opt"><h2 class="title-m">'+t("whereHurt")+'</h2><div class="agrid" role="group">'+areas+'</div>'+spots+'</section>'+
     '<section class="opt"><h2 class="title-m">'+t("when")+'</h2><div class="seg" role="group"><button data-act="pmode" data-v="gen" aria-pressed="'+(PF.mode==="gen")+'">'+t("inGeneral")+'</button><button data-act="pmode" data-v="ex" aria-pressed="'+(PF.mode==="ex")+'">'+t("duringEx")+'</button></div>'+
       (PF.mode==="ex" ? '<label class="field"><span class="label" style="color:var(--muted)">'+t("whichEx")+'</span><select id="painex">'+opts+'</select></label>' : '')+'</section>'+
     '<section class="opt"><h2 class="title-m">'+t("howBad")+'</h2><div class="seg seg3" role="group">'+lv+'</div></section>'+
@@ -1863,9 +2104,10 @@ function vAdv(id){
   var f = p.exId && findEx(p.exId), cat = f ? exCat(f.ex, f.g) : null, spec = cat ? advFor(p.area, cat) : null;
   function ul(list){ return '<ul class="advl">'+L(list).map(function(s){ return '<li>'+esc(s)+'</li>'; }).join("")+'</ul>'; }
   return '<main>'+topBack(parentOf(curHash())||"#/")+
-    '<div class="row between" style="align-items:flex-end"><div class="grow"><span class="label">'+esc(dayLabel(p.date))+' · '+t("lvl"+p.level)+'</span><h1 class="title-l">'+esc(t("painTitle", t("areaIn")[p.area]))+'</h1></div>'+bellSay("nurse",72,t("takeCare"))+'</div>'+
-    (p.red ? '<div class="alert">'+I.zap+'<p>'+esc(t("redFlag"))+'</p></div>' : '')+
+    '<div class="row between" style="align-items:flex-end"><div class="grow"><span class="label">'+esc(dayLabel(p.date))+' · '+t("lvl"+p.level)+(p.spot?' · '+esc(spotName(p.area,p.spot)):'')+'</span><h1 class="title-l">'+esc(t("painTitle", t("areaIn")[p.area]))+'</h1></div>'+bellSay("nurse",72,t("takeCare"))+'</div>'+
+    (p.red ? '<div class="alert">'+I.zap+'<p>'+esc(t("redFlag"))+' '+esc(t("physioRed"))+'</p></div>' : '')+
     '<section class="hero"><span class="label">'+t("whatToDo")+'</span><p class="lvltxt">'+esc(t("lvlTxt"+p.level))+'</p></section>'+
+    (p.red ? '' : physioHtml(p))+
     (spec ? '<section class="logcard"><h2 class="title-m">'+esc(t("onEx", exName(f.ex)))+'</h2>'+ul(spec)+'</section>' : '')+
     '<section class="logcard"><h2 class="title-m">'+t("generalTips")+'</h2>'+ul(ADV[p.area].general)+'</section>'+
     '<p class="muted disc">'+esc(t("disclaimer"))+'</p>'+
@@ -1978,11 +2220,14 @@ app.addEventListener("click", function(e){
   var act = b.getAttribute("data-act"), id = b.getAttribute("data-id"), d;
   if (act==="lang"){ LANG = b.getAttribute("data-v"); try { localStorage.setItem("ghisa-lang", LANG); } catch(err){} document.documentElement.lang = LANG; GREETS = t("greets"); GREET = GREETS[Math.floor(Math.random()*GREETS.length)]; rerender(true); }
   else if (act==="calp" || act==="caln"){ CALM = shiftMonth(CALM, act==="calp"?-1:1); rerender(true); }
-  else if (act==="parea"){ PF.area = b.getAttribute("data-v"); rerender(true); }
+  else if (act==="parea"){ var pa = b.getAttribute("data-v"); if (pa!==PF.area) PF.spot = null; PF.area = pa; rerender(true); }
+  else if (act==="pspot"){ var ps = b.getAttribute("data-v"); PF.spot = PF.spot===ps ? null : ps; rerender(true); }
+  else if (act==="phmore"){ var pp = S.pains.filter(function(x){ return x.id===id; })[0]; if (!pp) return;
+    var nx = (PHP.id===id ? PHP.from : 0)+PH_N; PHP = { id:id, from: nx<physioFor(pp).length ? nx : 0 }; rerender(true); document.getElementById("physio").scrollIntoView(); }
   else if (act==="pmode"){ PF.mode = b.getAttribute("data-v"); if (PF.mode==="ex" && !PF.exId){ var fe = S.groups.filter(function(g){return g.exercises.length;})[0]; PF.exId = fe ? fe.exercises[0].id : null; } rerender(true); }
   else if (act==="plvl"){ PF.level = +b.getAttribute("data-v"); rerender(true); }
   else if (act==="savePain"){ if (!PF.area) return;
-    var rp = {id:uid(), date:today(), area:PF.area, exId:PF.mode==="ex"?PF.exId:null, level:PF.level, red:PF.red, t:Date.now()};
+    var rp = {id:uid(), date:today(), area:PF.area, spot:PF.spot||null, exId:PF.mode==="ex"?PF.exId:null, level:PF.level, red:PF.red, t:Date.now()};
     S.pains = S.pains||[]; S.pains.push(rp); save(); PF.from = null; go("#/adv/"+rp.id, true); }
   else if (act==="delPain"){ if (confirm(t("confDelReport"))){ S.pains = (S.pains||[]).filter(function(x){return x.id!==id;}); save(); rerender(true); } }
   else if (act==="theme"){ var th = b.getAttribute("data-v"); try { localStorage.setItem("ghisa-theme", th); } catch(err){} applyTheme(th); rerender(true); }
