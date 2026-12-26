@@ -288,7 +288,10 @@ button.prow.custom{background:var(--hero);color:#111}
 .fig{display:block;width:100%;height:auto;background:var(--bg);border:2px solid var(--line)}
 .figt{font-family:var(--f-mono);font-size:8px;font-weight:700;fill:#111}
 .fign{font-family:var(--f-display);font-size:13px;fill:#FFD400}
-.figcap{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0;font-size:13px;font-weight:700}
+.figv{font-family:var(--f-mono);font-size:8.5px;font-weight:700;fill:#FFD400}
+.cues{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:14.5px}
+.cues dt{font-weight:800}
+.cues dd{margin:0}
 .errbox{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;align-items:start}
 .tipsbody .errbox ul{padding-left:18px}
 .errbox li:first-child{font-weight:700}
@@ -433,7 +436,7 @@ en: {
   history:"Workout history", prevMonth:"Previous month", nextMonth:"Next month", monthW1:"{0} workout this month", monthWN:"{0} workouts this month",
   noWorkMonth:"No workouts this month.", set1:"{0} set", setN:"{0} sets", sessOn:"Workout in progress", sessEnd:"Session finished", confEnd:"End the workout now?", sessDone:"Workout saved · {0}", durOf:"Duration {0}", dayEmpty:"No workouts on this day.", lgPain:"pain", calQuiet:"Rest days count too!", calBusy:"Look at you go!",
   logFor:"Logging for {0}", backToday:"Back to today", dayL:"Day", daySets:"{0} of {1} sets", setsOf:"Sets of {0}", addToDay:"Add sets to this day", chooseEx:"Choose the exercise",
-  howSetup:"How to do it", howPos:"Setup and execution", figA:"Setup", figB:"Execution", errT:"Common mistakes", figOf:"How to do it: {0}", searchPh:"Search the catalog", changeEx:"Change exercise", confMerge:"“{0}” is already in this group: merge the two histories?", notInLib:"This name isn't in the catalog: pick the right exercise, the history stays.", notInLibS:"Pick the name from the catalog", suggested:"Suggested for {0}", allEx:"All exercises",
+  howSetup:"How to do it", howPos:"Setup and execution", figA:"Setup", figB:"Execution", figPos:"Setup from the side and from the front: {0}", vSide:"SIDE", vFront:"FRONT", cueL:["Elbows","Shoulders","Shoulder blades","Torso"], errT:"Common mistakes", figOf:"How to do it: {0}", searchPh:"Search the catalog", changeEx:"Change exercise", confMerge:"“{0}” is already in this group: merge the two histories?", notInLib:"This name isn't in the catalog: pick the right exercise, the history stays.", notInLibS:"Pick the name from the catalog", suggested:"Suggested for {0}", allEx:"All exercises",
   noMatch:"Nothing in the catalog with this name. Try another word, in English or Italian.", inGroup:"already here", linkTitle:"Change exercise", linkInfo:"Pick the exercise from the catalog instead of “{0}”: the history stays.",
   tipsFor:"Tips for: {0}", notRecog:"Exercise not recognized: these are general tips.", pickFromList:"Pick from the list", changeLink:"Change", forToday:"For today", wrTitle:"Weight & reps",
   sugUp:"Last time every set was clean at {0} kg: try {1} kg today.", sugStay:"Last time some sets were barely made at {0} kg: stay at {0} kg until they're clean.",
@@ -513,7 +516,7 @@ it: {
   history:"Storico allenamenti", prevMonth:"Mese precedente", nextMonth:"Mese successivo", monthW1:"{0} allenamento questo mese", monthWN:"{0} allenamenti questo mese",
   noWorkMonth:"Nessun allenamento questo mese.", set1:"{0} serie", setN:"{0} serie", sessOn:"Allenamento in corso", sessEnd:"Sessione finita", confEnd:"Chiudere l'allenamento adesso?", sessDone:"Allenamento salvato · {0}", durOf:"Durata {0}", dayEmpty:"Nessun allenamento in questo giorno.", lgPain:"dolore", calQuiet:"Anche il riposo conta!", calBusy:"Che costanza!",
   logFor:"Stai registrando per {0}", backToday:"Torna a oggi", dayL:"Giorno", daySets:"{0} di {1} serie", setsOf:"Serie di {0}", addToDay:"Aggiungi serie a questo giorno", chooseEx:"Scegli l'esercizio",
-  howSetup:"Come si fa", howPos:"Come impostarti ed eseguirlo", figA:"Posizione", figB:"Esecuzione", errT:"Errori comuni", figOf:"Come si fa: {0}", searchPh:"Cerca nel catalogo", changeEx:"Cambia esercizio", confMerge:"“{0}” c'è già in questo gruppo: unire i due storici?", notInLib:"Questo nome non è nel catalogo: scegli l'esercizio giusto, lo storico resta.", notInLibS:"Scegli il nome dal catalogo", suggested:"Consigliati per {0}", allEx:"Tutti gli esercizi",
+  howSetup:"Come si fa", howPos:"Come impostarti ed eseguirlo", figA:"Posizione", figB:"Esecuzione", figPos:"Posizione di lato e di fronte: {0}", vSide:"DI LATO", vFront:"DI FRONTE", cueL:["Gomiti","Spalle","Scapole","Busto"], errT:"Errori comuni", figOf:"Come si fa: {0}", searchPh:"Cerca nel catalogo", changeEx:"Cambia esercizio", confMerge:"“{0}” c'è già in questo gruppo: unire i due storici?", notInLib:"Questo nome non è nel catalogo: scegli l'esercizio giusto, lo storico resta.", notInLibS:"Scegli il nome dal catalogo", suggested:"Consigliati per {0}", allEx:"Tutti gli esercizi",
   noMatch:"Nessun esercizio del catalogo con questo nome. Prova un'altra parola, in italiano o in inglese.", inGroup:"già qui", linkTitle:"Cambia esercizio", linkInfo:"Scegli dal catalogo l'esercizio al posto di “{0}”: lo storico resta.",
   tipsFor:"Consigli per: {0}", notRecog:"Esercizio non riconosciuto: questi sono consigli generali.", pickFromList:"Scegli dalla lista", changeLink:"Cambia", forToday:"Per oggi", wrTitle:"Peso e ripetizioni",
   sugUp:"L'ultima volta tutte le serie pulite a {0} kg: oggi prova {1} kg.", sugStay:"L'ultima volta qualche serie scarsa a {0} kg: resta a {0} kg finché non vengono pulite.",
@@ -1385,13 +1388,13 @@ function scene(str){
   if (zoom) out = '<g transform="translate(60 72) scale('+zoom[0]+') translate('+(-zoom[1])+' '+(-zoom[2])+')">'+out+'</g>';
   return (floor && !zoom ? '<rect x="-2" y="132" width="124" height="10" fill="'+DC.y+'" stroke="#111" stroke-width="2.4"/>' : '')+out;
 }
-/* vignette affiancate: n = numeri 1 e 2, oppure "x" per l'errore */
+/* vignette affiancate: numeri 1 e 2, "x" per l'errore, "s" e "f" per la vista di lato e di fronte */
 function comic(list, label, kinds, cap){ list = list.map(function(s){ return s.replace(/(^| )t:\w+/, ""); });
-  var W = 120*list.length, bg = { 1:"#BDF3F7", 2:"#FFB3DA", x:"#FFD9CC" };
+  var W = 120*list.length, bg = { 1:"#BDF3F7", 2:"#FFB3DA", x:"#FFD9CC", s:"#DCCBFF", f:"#FFF3DC" };
   return '<svg viewBox="0 0 '+W+' 140" class="fig" role="img" aria-label="'+esc(label)+'">'+list.map(function(s, i){
     var k = kinds[i];
     return '<svg x="'+i*120+'" y="0" width="120" height="140" viewBox="0 0 120 140"><rect width="120" height="140" fill="'+bg[k]+'"/>'+scene(s)+
-      '<rect x="3" y="3" width="17" height="17" fill="'+(k==="x"?DC.r:"#111")+'"/>'+(k==="x" ? '<path d="M7.5 7.5L15.5 15.5M15.5 7.5L7.5 15.5" stroke="#fff" stroke-width="3.4"/>' : '<text x="11.5" y="16.4" text-anchor="middle" class="fign">'+k+'</text>')+'</svg>'; }).join("")+
+      (k==="s" || k==="f" ? '<rect x="3" y="3" width="'+(k==="s"?42:54)+'" height="14" fill="#111"/><text x="7" y="13.2" class="figv">'+t(k==="s"?"vSide":"vFront")+'</text></svg>' : '<rect x="3" y="3" width="17" height="17" fill="'+(k==="x"?DC.r:"#111")+'"/>'+(k==="x" ? '<path d="M7.5 7.5L15.5 15.5M15.5 7.5L7.5 15.5" stroke="#fff" stroke-width="3.4"/>' : '<text x="11.5" y="16.4" text-anchor="middle" class="fign">'+k+'</text>')+'</svg>'); }).join("")+
     list.slice(1).map(function(s, i){ return '<path d="M'+(i+1)*120+' 0V140" stroke="#111" stroke-width="3.4"/>'; }).join("")+
     (cap ? '<text x="26" y="15" class="figt">'+esc(cap)+'</text>' : '')+'</svg>';
 }
@@ -1777,12 +1780,12 @@ var GYMFIG = {
   leg_raise:"li:4,g,14,14,106,14 // S:56,78,-90|56,127,1|58,14 / S:54,78,-94,0,4|100,76,1,-50|58,14 ar:98,102,-60 / S:64,74,-118|22,96,1|58,14 er:56,64,16"
 };
 /* esercizio del catalogo → figura (se il nome è diverso) e attrezzo da cambiare */
-var GYM_EX = { bench_bb:"bench", bench_db:"bench::bb:@=db:@", bench_smith:"bench", incline_bb:"incline", incline_db:"incline::bb:@=db:@", incline_smith:"incline", chestpress_close:"chestpress", fly_inc:"fly_db",
-  ohp_bb:"ohp", ohp_smith:"ohp", arnold:"ohp_db", lateral_db:"lateral", curl_bb:"curl", curl_ez:"curl", curl_db:"curl::bb:@,8=db:@", hammer:"curl::bb:@,8=db:@,90", hammer_cable:"cable_curl", preacher_machine:"preacher",
+var GYM_EX = { bench_bb:"bench", bench_db:"bench::bb:@=db:@;fb:60,56,50=db:@ db:@2", bench_smith:"bench", incline_bb:"incline", incline_db:"incline::bb:@=db:@;fb:60,38,50=db:@ db:@2", incline_smith:"incline", chestpress_close:"chestpress", fly_inc:"fly_db",
+  ohp_bb:"ohp", ohp_smith:"ohp", arnold:"ohp_db", lateral_db:"lateral", curl_bb:"curl", curl_ez:"curl", curl_db:"curl::bb:@,8=db:@;fb:60,80,36=db:@ db:@2", hammer:"curl::bb:@,8=db:@,90;fb:60,80,36=db:@,90 db:@2,90", hammer_cable:"cable_curl", preacher_machine:"preacher",
   oh_ext_cable:"oh_ext", pushdown_rope:"pushdown", pushdown_bar:"pushdown", closegrip:"bench", squat_bb:"squat", squat_smith:"squat", hipthrust_bb:"hipthrust", hipthrust_m:"hipthrust",
   tbar:"row_bb", latpull_close:"latpull", latpull_plate:"latpull", pullup_assist:"pullup" };
 /* esercizio non riconosciuto: figura dal tipo */
-var GYM_CAT = { bench:"bench", incline:"incline", closegrip:"bench", chestpress:"chestpress", fly:"pecdeck", ohp:"ohp", lateral:"lateral", curl:"curl", hammer:"curl::bb:@,8=db:@,90", preacher:"preacher", inclinecurl:"incline_curl", triceps:"pushdown", tri_oh:"oh_ext",
+var GYM_CAT = { bench:"bench", incline:"incline", closegrip:"bench", chestpress:"chestpress", fly:"pecdeck", ohp:"ohp", lateral:"lateral", curl:"curl", hammer:"curl::bb:@,8=db:@,90;fb:60,80,36=db:@,90 db:@2,90", preacher:"preacher", inclinecurl:"incline_curl", triceps:"pushdown", tri_oh:"oh_ext",
   squat:"squat", hipthrust:"hipthrust", legpress:"legpress", legext:"legext", legcurl:"legcurl_lying", lunge:"lunge", hinge:"rdl", row:"cable_row", pull:"latpull", pushup:"pushup", dips:"dips", front:"front_raise", reardelt:"rear_fly", shrug:"shrug", calf:"calf", core:"crunch" };
 function gymFig(ex, cat){
   var k = ex.lib && LIBM[ex.lib] ? (GYM_EX[ex.lib] || ex.lib) : GYM_CAT[cat], q = (k||"").split("::");
@@ -1806,7 +1809,7 @@ var ERR = {
   inclinecurl:[["Taking the back off the bench and bringing the elbows forward.","Staccare la schiena dalla panca e portare avanti i gomiti."],["Too much weight for the stretched position.","Troppo peso per la posizione in allungamento."],["Cutting the bottom of the movement.","Tagliare la parte bassa del movimento."]],
   preacher:[["Lifting yourself off the seat to help.","Alzarsi dalla seduta per aiutarsi."],["Dropping into full extension.","Lasciarsi andare fino alla distensione completa."],["Bending the wrists.","Piegare i polsi."]],
   triceps:[["Elbows leaving your sides and leaning over the weight.","Staccare i gomiti dai fianchi e buttarsi sul peso."],["Letting the forearms go too high.","Far risalire troppo gli avambracci."],["Not straightening the arms.","Non distendere le braccia."]],
-  tri_oh:[["Arching the lower back.","Inarcare la bassa schiena."],["Elbows opening outwards.","Gomiti che si aprono verso l'esterno."],["Moving the upper arms.","Muovere anche la parte alta delle braccia."]],
+  tri_oh:[["Arching the lower back.","Inarcare la bassa schiena."],["Elbows opening outwards.","Gomiti che si aprono verso l'esterno."],["Cutting the movement short.","Accorciare il movimento."]],
   squat:[["Rounding the back and falling forward.","Curvare la schiena e cadere in avanti."],["Knees caving in.","Ginocchia che cadono verso l'interno."],["Heels lifting off the floor.","Talloni che si staccano da terra."]],
   legpress:[["Going so deep that the pelvis lifts off the seat.","Scendere tanto da staccare il bacino dalla seduta."],["Locking the knees at the top.","Bloccare le ginocchia in alto."],["Pushing with the toes.","Spingere con le punte."]],
   legext:[["Lifting off the seat.","Alzarsi dalla seduta."],["Kicking the weight up.","Calciare il peso con lo slancio."],["Dropping the weight on the way down.","Lasciar cadere il peso in discesa."]],
@@ -1836,10 +1839,243 @@ var ERR_EX = {
   pullup:["Swinging the legs to get up.","Slanciarsi con le gambe per salire."], pullup_assist:["Swinging the legs to get up.","Slanciarsi con le gambe per salire."], hyper:["Going too high and arching the back.","Salire troppo e inarcare la schiena."],
   cable_crunch:["Sitting back on your heels instead of curling.","Sedersi sui talloni invece di arrotolarsi."], plank:["Hips sagging towards the floor.","Bacino che cade verso terra."], leg_raise:["Swinging back and forth.","Dondolare avanti e indietro."]
 };
+/* consigli di esecuzione propri di un esercizio, quando quelli del suo tipo parlano di un altro attrezzo */
+var TIPS_EX = {
+  bench_db:[["Sit down with the dumbbells on your thighs, then lie back bringing them up with you.","Siediti con i manubri sulle cosce, poi sdraiati portandoli su con te."],["Lower to the sides of the chest, with the wrists over the elbows.","Scendi ai lati del petto, con i polsi sopra i gomiti."],["Push up bringing the dumbbells closer, without knocking them together.","Spingi avvicinando i manubri, senza farli sbattere."]],
+  fly_db:[["Start with the dumbbells over your chest, palms facing each other.","Parti con i manubri sopra il petto, palmi uno di fronte all'altro."],["Open in a wide arc until your hands are at chest height, no lower.","Apri ad arco finché le mani sono all'altezza del petto, non oltre."],["Close along the same arc, as if hugging a barrel.","Chiudi seguendo lo stesso arco, come per abbracciare una botte."]],
+  cable_fly:[["Pulleys up high, one step in front of the machine.","Carrucole in alto, un passo avanti rispetto alla macchina."],["Bring your hands down and together in front of your hips.","Porta le mani in basso e unite davanti alle anche."],["Come back slowly until you feel the chest stretch, no further.","Torna piano finché senti allungare il petto, non oltre."]],
+  cable_fly_low:[["Pulleys down low, one step in front of the machine.","Carrucole in basso, un passo avanti rispetto alla macchina."],["Bring your hands up and together, at face height.","Porta le mani in alto e unite, all'altezza del viso."],["Come back slowly without letting the cables pull you.","Torna piano senza farti tirare dai cavi."]],
+  facepull:[["Pulley at face height, rope held with the thumbs towards you.","Carrucola all'altezza del viso, corda impugnata con i pollici verso di te."],["Pull towards your eyes, opening the hands at the sides of the head.","Tira verso gli occhi aprendo le mani ai lati della testa."],["Pause for a second, then return slowly.","Fermati un secondo, poi torna piano."]],
+  rear_fly:[["Dumbbells under the chest, palms facing each other.","Manubri sotto il petto, palmi uno di fronte all'altro."],["Raise out to the sides up to shoulder height.","Solleva di lato fino all'altezza delle spalle."],["Light weight, no momentum from the back.","Peso leggero, niente slancio con la schiena."]],
+  upright_row:[["Hands a bit wider than the shoulders: a narrow grip strains them.","Mani un po' più larghe delle spalle: strette le sforzano."],["Pull along the body up to chest height.","Tira lungo il corpo fino all'altezza del petto."],["If it pinches the shoulder, switch to lateral raises.","Se pizzica la spalla, passa alle alzate laterali."]],
+  drag_curl:[["Bar touching your body from the thighs to below the chest.","Bilanciere a contatto con il corpo, dalle cosce fin sotto il petto."],["Go up slowly and squeeze the biceps at the top.","Sali piano e stringi i bicipiti in alto."],["Use less weight than in a normal curl.","Usa meno peso che nel curl normale."]],
+  bayesian:[["Low pulley behind you, one step forward to put the cable in tension.","Carrucola bassa dietro di te, un passo avanti per mettere in tensione il cavo."],["Start with the arm behind the torso and bring the hand up to the shoulder.","Parti con il braccio dietro il busto e porta la mano alla spalla."],["Lower slowly until you feel the biceps stretch.","Scendi piano finché senti allungare il bicipite."]],
+  conc_curl:[["Sit with your legs wide, dumbbell between them.","Siediti con le gambe larghe, manubrio in mezzo."],["Bring the dumbbell up to the shoulder moving only the forearm.","Porta il manubrio verso la spalla muovendo solo l'avambraccio."],["Lower in 2–3 seconds until the arm is almost straight.","Scendi in 2–3 secondi fino a braccio quasi disteso."]],
+  spider:[["Lie face down on the inclined bench, arms hanging.","Sdraiati a pancia in giù sulla panca inclinata, braccia a penzoloni."],["Bring the bar up to your forehead moving only the forearms.","Porta il bilanciere verso la fronte muovendo solo gli avambracci."],["Lower slowly without swinging.","Scendi piano senza dondolare."]],
+  skull:[["Narrow grip on the EZ bar, arms straight over the shoulders.","Presa stretta sul bilanciere EZ, braccia distese sopra le spalle."],["Bend only the elbows and lower towards the forehead or just behind the head.","Piega solo i gomiti e scendi verso la fronte o appena dietro la testa."],["Straighten the arms without snapping the elbows.","Distendi le braccia senza bloccare i gomiti di colpo."]],
+  oh_ext_db:[["Hold the dumbbell by one end with both hands.","Tieni il manubrio da un'estremità con entrambe le mani."],["Lower behind the head to a comfortable stretch.","Scendi dietro la testa fino a un allungamento comodo."],["Straighten the arms and keep the ribs down.","Distendi le braccia e tieni le costole giù."]],
+  kickback:[["One hand on your thigh or a bench for support.","Una mano sulla coscia o su una panca per appoggio."],["Straighten the arm back until it's in line with the torso.","Distendi il braccio indietro fino alla linea del busto."],["Pause for a second and return slowly: light weight.","Fermati un secondo e torna piano: peso leggero."]],
+  goblet:[["Dumbbell held vertically against your chest with both hands.","Manubrio in verticale contro il petto, tenuto con due mani."],["Go down between your legs, elbows inside the knees.","Scendi tra le gambe, gomiti all'interno delle ginocchia."],["Whole foot on the floor, knees in line with the toes.","Tutto il piede a terra, ginocchia in linea con le punte."]],
+  front_squat:[["Bar on the front of the shoulders, close to the neck.","Bilanciere sulla parte anteriore delle spalle, vicino al collo."],["Take a big breath and go straight down between your feet.","Fai un bel respiro e scendi dritto tra i piedi."],["Come up pushing the elbows upwards.","Risali spingendo i gomiti verso l'alto."]],
+  stepup:[["Whole foot on the step, knee in line with the toes.","Tutto il piede sul gradino, ginocchio in linea con la punta."],["Go up pushing only with the front leg.","Sali spingendo solo con la gamba davanti."],["Come down slowly: the way down is half of the exercise.","Scendi piano: la discesa è metà dell'esercizio."]],
+  bulgarian:[["Instep on the bench, front foot far enough to go straight down.","Collo del piede sulla panca, piede davanti abbastanza lontano da scendere dritto."],["Lower the back knee towards the floor.","Scendi con il ginocchio dietro verso il pavimento."],["Come up pushing with the whole front foot.","Risali spingendo con tutto il piede davanti."]],
+  glute_bridge:[["Lie on the mat, feet flat near your glutes.","Sdraiato sul tappetino, piedi a terra vicino ai glutei."],["Push with the heels and squeeze the glutes at the top.","Spingi con i talloni e stringi i glutei in alto."],["Pause for a second, then come down slowly.","Fermati un secondo, poi scendi piano."]],
+  pullthrough:[["Low pulley behind you, rope between your legs.","Carrucola bassa dietro di te, corda tra le gambe."],["Push the hips back with soft knees until the hamstrings stretch.","Porta il bacino indietro a ginocchia morbide finché senti allungare i femorali."],["Stand up squeezing the glutes: the arms don't pull.","Torna su stringendo i glutei: le braccia non tirano."]],
+  hyper:[["Pad just below the hips, so you can bend freely.","Cuscino appena sotto le anche, così ti pieghi liberamente."],["Go down with a straight back and come up with glutes and hamstrings.","Scendi con la schiena dritta e risali con glutei e femorali."],["Slow, without swinging.","Lento, senza slanci."]],
+  pullup:[["Hands a bit wider than the shoulders.","Mani un po' più larghe delle spalle."],["Pull until your chin is over the bar.","Tira finché il mento supera la sbarra."],["Come down slowly until the arms are straight.","Scendi piano fino a braccia distese."]],
+  row_db:[["One hand on the bench, feet firm on the floor.","Una mano sulla panca, piedi ben saldi a terra."],["Pull the dumbbell towards your hip, not towards the armpit.","Tira il manubrio verso l'anca, non verso l'ascella."],["Lower until the shoulder blade opens.","Scendi finché la scapola si apre."]],
+  pullover:[["High pulley, arms almost straight.","Carrucola alta, braccia quasi distese."],["Bring the bar to your thighs in an arc.","Porta la barra alle cosce seguendo un arco."],["Return slowly until you feel the lats stretch.","Torna piano finché senti allungare i dorsali."]],
+  plank:[["Forearms on the floor, glutes and abs tight.","Avambracci a terra, glutei e addome contratti."],["Look at the floor, neck in line with the back.","Guarda il pavimento, collo in linea con la schiena."],["Breathe, and stop when the hips start to sag.","Respira, e fermati quando il bacino comincia a cedere."]]
+};
+TIPS_EX.fly_inc = TIPS_EX.fly_db; TIPS_EX.pullup_assist = TIPS_EX.pullup;
 function errList(ex, cat){
   var k = ERR[cat] ? cat : ERR_CAT[cat], a = (ERR[k]||[]).slice(), e = ex.lib && ERR_EX[ex.lib];
   if (e){ if (a.some(function(x){ return x[1]===e[1]; })) a = a.filter(function(x){ return x[1]!==e[1]; }); else a.shift(); a.unshift(e); }
   return a;
+}
+/* seconda vista della posizione di partenza: "f" = di fronte, "s" = di lato (la prima vista è la vignetta 1 di GYMFIG) */
+var LGS = " li:9,y,52,102,36,106 li:6.5,w,36,106,36,122 li:9,y,68,102,84,106 li:6.5,w,84,106,84,122 bx:30,122,12,8,p bx:78,122,12,8,p";
+var LGH = "li:9,y,52,84,49,104 li:6.5,w,49,104,49,122 li:9,y,68,84,71,104 li:6.5,w,71,104,71,122 bx:43,122,12,8,p bx:65,122,12,8,p ";
+var SEAT = "bx:44,50,32,58,v lg:60,108 ", MSEAT = "lg:48,108 bn:32,58,33,104 bn:36,108,62,108 ", LGU = " li:9,y,52,118,44,98 li:6.5,w,44,98,44,122 li:9,y,68,118,76,98 li:6.5,w,76,98,76,122 bx:38,122,12,8,p bx:70,122,12,8,p";
+var GYMVIEW = {
+  bench:"f lg:60,104 bx:40,98,40,9,v E:60,88,72|40,56"+LGS+" fb:60,56,50",
+  closegrip:"f lg:60,104 bx:40,98,40,9,v E:60,88,72|46,56"+LGS+" fb:60,56,50",
+  decline:"f lg:60,104 bx:40,98,40,9,v E:60,90,77|40,58"+LGS+" fb:60,58,50",
+  incline:"f "+SEAT+"F:60,98,0,0,1|40,38 fb:60,38,50",
+  pushup:"f E:60,96,96|40,126",
+  dips:"f po:32,74 po:88,74 F:60,72|33,71||54,112,53,94",
+  chestpress:"f "+SEAT+"li:4,g,32,56,32,92 li:4,g,88,56,88,92 F:60,98,0,0,1|32,74,1",
+  chestpress_close:"f "+SEAT+"li:4,g,52,64,52,84 li:4,g,68,64,68,84 F:60,98,0,0,1|51,76,-1",
+  chestpress_inc:"f "+SEAT+"li:4,g,34,46,34,82 li:4,g,86,46,86,82 F:60,98,0,0,1|34,64,1",
+  pecdeck:"s "+MSEAT+"li:5,g,64,48,64,82 S:48,98,-92|80,126,1|62,68",
+  fly_db:"s lg:28,98 lg:72,98 bn:22,102,78,102 S:74,90,180|96,126,1|43,57 db:@,90",
+  fly_inc:"s lg:50,106 bn:28,62,50,106 bn:50,106,72,106 S:58,95,-122|84,126,1|50,37 db:@,90",
+  cable_fly:"s S:58,76,-80|72,126,1|42,54,1|44,126,1 cb:8,8,@",
+  cable_fly_low:"s S:58,76,-84|72,126,1|42,74|44,126,1 cb:8,124,@",
+  ohp:"f F:60,76|40,45,1 fb:60,43,46",
+  ohp_db:"s "+MSEAT+"S:48,98,-92|80,126,1|56,52 db:@,90",
+  shoulder_machine:"f "+SEAT+"li:4,g,32,44,32,78 li:4,g,88,44,88,78 F:60,98,0,0,1|33,60,1",
+  lateral:"s S:54,76,-84|54,126|62,79 db:@,90",
+  lateral_cable:"s S:54,76,-86|54,126|60,79 cb:70,126,@",
+  lateral_machine:"s "+MSEAT+"S:48,98,-92|80,126,1|62,88 pd:44,82",
+  front_raise:"f F:60,76|46,80,1 db:@ db:@2",
+  rear_fly:"s S:38,84,-14|50,126,1|70,108 db:@,90",
+  reverse_pec:"s lg:34,110 bn:22,110,46,110 li:5,g,58,96,58,130 bn:54,62,54,92 li:5,g,70,50,70,84 S:36,100,-90|58,126,1|68,68",
+  facepull:"f F:60,76|43,36,1 cb:60,8,@ cb:60,8,@2",
+  upright_row:"s S:54,76,-90|54,126|62,80 bb:@,8",
+  shrug:"s S:54,76,-90|54,126|57,79 db:@,90",
+  curl:"f F:60,76|44,80,1 fb:60,80,36",
+  drag_curl:"f F:60,76|44,80,1 fb:60,80,36",
+  cable_curl:"f F:60,76|50,80,1 cb:60,126,60,82 li:3,w,46,80,74,80",
+  incline_curl:"f "+SEAT+"F:60,98,0,0,1|36,100,1 db:@,90 db:@2,90",
+  bayesian:"f cb:34,122,42,80 F:60,76|40,79,1|78,80,-1",
+  preacher:"f lg:60,108 F:60,98,0,0,1 bx:38,76,44,20,v li:5,k,46,72,46,98 li:5,k,74,72,74,98 fb:60,98,34",
+  conc_curl:"f lg:60,108 bx:42,100,36,8,v F:58,98,8,0,1|38,98,1|74,104,1|34,126,36,106|82,126,80,106 db:@2",
+  spider:"f lg:60,110 bx:44,66,32,44,v E:60,70,60|47,102 fb:60,102,34",
+  pushdown:"f cb:60,6,60,74 F:60,76|48,76,-1 li:3,w,42,76,78,76",
+  oh_ext:"f cb:60,6,60,28 F:60,76 li:5,k,46,48,48,28 li:5,k,74,48,72,28 li:6.5,t,46,48,46.5,44 li:6.5,t,74,48,73.5,44",
+  oh_ext_db:"f "+SEAT+"db:60,50,90 F:60,98,0,0,1 li:5,k,46,70,48,50 li:5,k,74,70,72,50 li:6.5,t,46,70,46.5,66 li:6.5,t,74,70,73.5,66",
+  skull:"f lg:60,104 bx:40,98,40,9,v E:60,88,72|46,56"+LGS+" fb:60,56,34",
+  kickback:"f "+LGH+"E:60,76,82|43,106 db:@,90 db:@2,90",
+  dips_machine:"f "+SEAT+"li:4,g,34,82,34,130 li:4,g,86,82,86,130 F:60,98,0,0,1|34,82,1",
+  squat:"f fb:60,48,52 F:60,76|34,49,1||46,126,48,101",
+  goblet:"f F:60,76|54,58,-1||46,126,48,101 db:60,54,90",
+  front_squat:"f F:60,76|42,44,1||46,126,48,101 fb:60,46,52",
+  hack:"f bx:40,40,40,66,v F:60,82|38,80,-1||46,126,48,104 bx:42,50,10,10,g bx:68,50,10,10,g",
+  legpress:"f "+SEAT+"F:60,98,0,0,1|40,104,1||46,120,44,96 li:5,g,30,130,90,130",
+  legext:"f "+SEAT+"F:60,98,0,0,1|38,102,1 li:7,v,44,116,76,116",
+  legcurl_lying:"f lg:60,106 bx:38,100,44,8,v E:60,90,88|40,114",
+  legcurl_seated:"f "+SEAT+"F:60,98,0,0,1|38,102,1 li:7,v,42,104,78,104",
+  lunge:"f F:60,76|42,80,1||50,126,51,101 db:@,90 db:@2,90",
+  bulgarian:"f bx:34,104,52,8,v F:60,76|42,80,1||50,126,51,101 db:@,90 db:@2,90",
+  stepup:"f F:60,76|42,80,1||74,126,68,101|74,126,68,101 bx:30,112,38,20,v li:9,y,55,76,48,92 li:6.5,w,48,92,48,106 bx:42,106,12,8,p db:@,90 db:@2,90",
+  hipthrust:"f lg:60,102 bx:28,96,64,9,v E:60,90,75|44,106"+LGS+" fb:60,106,50",
+  glute_bridge:"f mt:18,84 E:60,118,104|15,126"+LGU,
+  kickback_cable:"f po:60,62 F:60,76|48,74,-1",
+  pullthrough:"f li:9,y,52,84,42,104 li:6.5,w,42,104,40,122 li:9,y,68,84,78,104 li:6.5,w,78,104,80,122 bx:34,122,12,8,p bx:74,122,12,8,p E:60,76,82|56,106",
+  rdl:"f F:60,76|42,80,1 fb:60,80,50",
+  deadlift:"f "+LGH+"E:60,86,74|42,117 fb:60,117,50",
+  abductor:"s "+MSEAT+"S:48,98,-92|78,126,1|52,106 pd:70,104,6",
+  adductor:"s "+MSEAT+"S:48,98,-92|78,126,1|52,106 pd:70,104,6",
+  calf:"f F:60,68|42,72,1||53,117,53,92 bx:36,122,48,10,v",
+  calf_seated:"f lg:60,108 bx:42,102,36,7,v F:60,98,0,0,1|46,94,-1||50,119,48,102 li:8,v,40,98,80,98 bx:36,124,48,8,v",
+  cable_row:"f lg:60,114 bx:42,108,36,7,v F:60,104,0,0,1|54,86,-1||42,122,44,102 cb:60,86,60,86",
+  row_machine:"f lg:60,108 li:4,g,30,58,30,92 li:4,g,90,58,90,92 F:60,98,0,0,1|32,74,1 bx:46,72,28,22,v",
+  row_bb:"f "+LGH+"E:60,76,82|42,108 fb:60,108,48",
+  tbar:"f "+LGH+"E:60,76,82|52,106 bb:60,112,13",
+  row_db:"f li:9,y,52,84,49,104 li:6.5,w,49,104,49,122 bx:43,122,12,8,p E:56,78,82|40,108|76,102 lg:80,110 bx:66,106,28,6,v db:@,90",
+  row_chest:"f lg:60,110 bx:44,66,32,44,v E:60,70,60|42,102 db:@,90 db:@2,90",
+  latpull:"f lg:60,110 bx:42,104,36,7,v cb:60,6,60,42 F:60,100,0,0,1|32,44 li:3,w,22,42,98,42 li:8,v,42,98,78,98",
+  latpull_close:"f lg:60,110 bx:42,104,36,7,v cb:60,6,60,42 F:60,100,0,0,1|54,42 li:3,w,50,42,70,42 li:8,v,42,98,78,98",
+  pullup:"f F:60,80|35,19||54,118,54,102 li:4,g,10,18,110,18",
+  pullup_assist:"f F:60,80|35,19||54,110,54,100 li:4,g,10,18,110,18 bx:40,112,40,8,v",
+  pullover:"f F:60,76|42,16,1 cb:60,4,60,14 li:3,w,34,14,86,14",
+  hyper:"f "+LGH+"bx:42,82,36,12,v E:60,72,60|56,74,-1",
+  crunch:"f mt:18,84 E:60,118,104|50,98,1"+LGU,
+  cable_crunch:"f cb:60,6,60,58 F:60,102|51,62,1||52,126,53,116",
+  plank:"f E:60,97,91|43,127",
+  leg_raise:"f F:60,80|42,19||55,124,55,104 li:4,g,10,18,110,18"
+};
+/* consigli su gomiti (e), spalle (s), scapole (c) e busto (b): frasi riutilizzate */
+var CUE = {
+  e45:["At about 45° from the torso, not flared out.","A circa 45° dal busto, non aperti."],
+  e45s:["At 30–45° from the torso, with the forearms vertical.","A 30–45° dal busto, con gli avambracci verticali."],
+  eTuck:["Close to the torso for the whole set.","Vicini al busto per tutta la serie."],
+  eSoft:["Slightly bent, and always at the same angle.","Leggermente piegati, sempre con lo stesso angolo."],
+  eLat:["Slightly bent, a little in front of the torso: they lead the movement.","Leggermente piegati, un po' davanti al busto: sono loro a guidare il movimento."],
+  eOhp:["Under the wrists and slightly in front of the torso, not out to the sides.","Sotto i polsi e un po' davanti al busto, non larghi di lato."],
+  eSide:["Still at your sides: only the forearms move.","Fermi ai fianchi: si muovono solo gli avambracci."],
+  eBack:["Behind the torso and still: they don't come forward.","Dietro la linea del busto e fermi: non vengono avanti."],
+  eDrag:["They slide back while the bar goes up along the body.","Vanno indietro mentre il bilanciere sale lungo il corpo."],
+  ePad:["Resting on the pad, shoulder-width apart, not opening.","Appoggiati al cuscino, larghi come le spalle, senza aprirsi."],
+  eThigh:["Resting on the inside of the thigh, still.","Appoggiato all'interno della coscia, fermo."],
+  eHang:["Under the shoulders, pointing at the floor and still.","Sotto le spalle, rivolti a terra e fermi."],
+  eUp:["Pointing up and forward, shoulder-width apart.","Rivolti in alto e in avanti, larghi come le spalle."],
+  eSkull:["Pointing at the ceiling, shoulder-width apart, still.","Rivolti al soffitto, larghi come le spalle, fermi."],
+  eKick:["High, in line with the torso, and still.","Alti, in linea con il busto, e fermi."],
+  eStraight:["Straight: the arms are just hooks.","Distesi: le braccia fanno solo da ganci."],
+  eBar:["Under the bar, pointing down, not back.","Sotto il bilanciere, rivolti in basso e non indietro."],
+  eFront:["High and forward: the bar rests on the shoulders.","Alti e in avanti: il bilanciere poggia sulle spalle."],
+  eRow:["At 30–45° from the torso; pull them towards your hips.","A 30–45° dal busto; portali verso i fianchi."],
+  eRowT:["Close to the torso, pull them back.","Vicini al busto, tirali indietro."],
+  ePull:["Pointing down and slightly forward; pull them towards your ribs.","Rivolti in basso e un po' in avanti; portali verso le costole."],
+  eRear:["Slightly bent, moving out to the sides, not back.","Leggermente piegati: vanno in fuori, non indietro."],
+  eFace:["At shoulder height, opening outwards.","All'altezza delle spalle, si aprono verso l'esterno."],
+  eUpr:["They lead the pull and stop at shoulder height.","Guidano la tirata e si fermano all'altezza delle spalle."],
+  eUnder:["Right under the shoulders.","Esattamente sotto le spalle."],
+  eOpen:["Open to the sides: don't squeeze them around the head.","Aperti di lato: non stringerli attorno alla testa."],
+  eStill:["Bent and still: the abs move you, not the arms.","Piegati e fermi: ti muove l'addome, non le braccia."],
+  eDip:["Pointing back, not flared out.","Rivolti indietro, non aperti di lato."],
+  sDown:["Low, away from the ears.","Basse, lontane dalle orecchie."],
+  sPress:["Low and pressed into the bench; don't push them forward at the top.","Basse e premute sulla panca; in alto non spingerle in avanti."],
+  sPad:["Low and against the backrest, even with the arms extended.","Basse e contro lo schienale, anche a braccia distese."],
+  sOver:["Low at the start; at the top they can rise a little.","Basse alla partenza; in alto possono salire un po'."],
+  sStill:["Still and low: they don't swing with the weight.","Ferme e basse: non dondolano con il peso."],
+  sDips:["Pushed down; stop when they are level with the elbows.","Spinte in basso; fermati quando sono all'altezza dei gomiti."],
+  sHands:["Right over the hands, away from the ears.","Sopra le mani, lontane dalle orecchie."],
+  sShrug:["Straight up towards the ears and slowly down, without rolling.","Dritte verso le orecchie e giù piano, senza ruotarle."],
+  sBar:["Open and level: the bar rests on the muscles, not on the neck.","Aperte e alla stessa altezza: il bilanciere poggia sui muscoli, non sul collo."],
+  sHang:["Active: pull them down a little before starting.","Attive: abbassale un po' prima di partire."],
+  sLevel:["Level: neither one drops or turns.","Alla stessa altezza: nessuna delle due scende o ruota."],
+  sOverBar:["Slightly in front of the bar at the start.","Alla partenza un po' davanti al bilanciere."],
+  sPadW:["Relaxed, against the backrest.","Rilassate, contro lo schienale."],
+  cBack:["Squeezed back and down, and kept there for the whole set.","Strette indietro e in basso, e ferme lì per tutta la serie."],
+  cFree:["Free to rotate up as the arms rise: don't lock them down.","Libere di ruotare in alto quando le braccia salgono: non bloccarle."],
+  cStable:["Slightly back and down, still.","Leggermente indietro e in basso, ferme."],
+  cRow:["They open at the start; squeeze them together at the end.","Si aprono alla partenza; stringile alla fine della tirata."],
+  cPull:["First pull them down, then bend the arms.","Prima abbassale, poi piega le braccia."],
+  cPush:["Slightly back on the way down; at the top push the floor away.","Un po' indietro in discesa; in alto spingi via il pavimento."],
+  cWide:["Relaxed: don't squeeze them, so the rear shoulder works.","Rilassate: non stringerle, così lavora la spalla posteriore."],
+  cFace:["Bring them back at the end of the pull.","Portale indietro alla fine della tirata."],
+  cShelf:["Squeezed together to make a shelf for the bar.","Strette tra loro per creare un ripiano per il bilanciere."],
+  cLats:["Down and still: tighten your lats as if squeezing a towel under your armpits.","In basso e ferme: attiva i dorsali come per stringere un asciugamano sotto le ascelle."],
+  cBench:["The lower edge rests on the bench: it's your pivot.","Il bordo inferiore poggia sulla panca: è il tuo perno."],
+  cFloor:["Flat on the mat.","Appoggiate al tappetino."],
+  cPlank:["Push the floor away: they shouldn't stick out.","Spingi via il pavimento: non devono sporgere."],
+  cSit:["Against the backrest.","Contro lo schienale."],
+  cUpS:["They rise with the shoulders, without squeezing together.","Salgono con le spalle, senza stringersi."],
+  bBench:["Lying down, glutes on the bench, only a slight arch.","Sdraiato, glutei sulla panca, solo un leggero arco."],
+  bDecl:["Head down by 15–30°, glutes on the bench.","Testa in basso di 15–30°, glutei sulla panca."],
+  bIncl:["Backrest at 30–45°, back and glutes always touching.","Schienale a 30–45°, schiena e glutei sempre a contatto."],
+  bIncC:["Backrest at 45–60°, back and head resting on it.","Schienale a 45–60°, schiena e testa appoggiate."],
+  bLine:["One straight line from head to heels.","Una linea dritta dalla testa ai talloni."],
+  bDips:["Leaning forward 15–30° for the chest; more upright for the triceps.","Inclinato in avanti di 15–30° per il petto; più dritto per i tricipiti."],
+  bSeat:["Upright, back and glutes against the backrest.","Dritto, schiena e glutei contro lo schienale."],
+  bFwd10:["Leaning forward about 10°, one foot in front.","Inclinato in avanti di circa 10°, un piede davanti."],
+  bUp:["Upright, abs and glutes tight, no arching.","Dritto, addome e glutei contratti, senza inarcare."],
+  bLat:["Almost upright, about 10° forward; no swinging.","Quasi dritto, circa 10° in avanti; senza dondolare."],
+  bPar:["Almost parallel to the floor, back flat.","Quasi parallelo al pavimento, schiena piatta."],
+  bChest:["Upright, chest against the pad.","Dritto, petto contro il cuscino."],
+  bPreach:["Slightly forward, chest and armpits against the pad, glutes on the seat.","Un po' in avanti, petto e ascelle contro il cuscino, glutei sulla seduta."],
+  bConc:["Leaning forward 30–45°, back straight.","Inclinato in avanti di 30–45°, schiena dritta."],
+  bProne:["Face down on the bench at 45°, chest always touching.","A pancia in giù sulla panca a 45°, petto sempre a contatto."],
+  bPush:["Leaning slightly forward (10–15°), abs tight.","Leggermente in avanti (10–15°), addome contratto."],
+  bOhc:["Leaning forward 10–20° with one foot in front, no arching.","In avanti di 10–20° con un piede davanti, senza inarcare."],
+  bSquat:["Leaning naturally forward, about parallel to the shins; back neutral.","Si inclina in avanti in modo naturale, circa parallelo alle tibie; schiena neutra."],
+  bSqUp:["As upright as you can, chest up, back neutral.","Il più dritto possibile, petto in fuori, schiena neutra."],
+  bLegP:["Reclined, lower back and glutes always on the seat.","Reclinato, bassa schiena e glutei sempre sulla seduta."],
+  bLieP:["Face down, hips pressed into the pad.","A pancia in giù, bacino premuto sul cuscino."],
+  bLunge:["Upright or slightly forward (more forward = more glutes), never rounded.","Dritto o un po' in avanti (più avanti = più glutei), mai curvo."],
+  bHip:["At the top horizontal, ribs down and chin tucked.","In alto orizzontale, costole giù e mento verso il petto."],
+  bBridge:["At the top one line from shoulders to knees, no arching.","In alto una linea dalle spalle alle ginocchia, senza inarcare."],
+  bKickG:["Leaning forward 20–30° and still while the leg moves.","In avanti di 20–30° e fermo mentre la gamba si muove."],
+  bHinge:["It leans as the hips go back, almost to parallel; back neutral.","Si inclina mentre il bacino va indietro, fin quasi al parallelo; schiena neutra."],
+  bDead:["Leaning forward about 45° or a little more at the start, back neutral; upright at the top.","Alla partenza inclinato di circa 45° o poco più, schiena neutra; dritto in alto."],
+  bCalf:["Upright, in line with the legs.","Dritto, in linea con le gambe."],
+  bRowS:["Upright; leaning by 10° at most.","Dritto; al massimo oscilla di 10°."],
+  bRow45:["Leaning forward 45° or more, back flat, still.","Inclinato in avanti di 45° o più, schiena piatta, fermo."],
+  bLatp:["Leaning back 10–15°, chest up.","Inclinato indietro di 10–15°, petto in fuori."],
+  bHang:["Vertical, chest up, no swinging.","Verticale, petto in fuori, senza dondolare."],
+  bPullo:["Leaning forward 15–30°, still.","Inclinato in avanti di 15–30°, fermo."],
+  bHyper:["It rises until it's in line with the legs, no further.","Sale fino a essere in linea con le gambe, non oltre."],
+  bCrunch:["Curls up: shoulder blades off the floor, lower back down.","Si arrotola: scapole staccate da terra, bassa schiena giù."],
+  bCabC:["Curls towards the floor while the hips stay still.","Si arrotola verso terra mentre il bacino resta fermo."],
+  bLegR:["Vertical and still: curl the pelvis up at the end.","Verticale e fermo: alla fine arrotola il bacino verso l'alto."],
+  bAbd:["Upright against the backrest; slightly forward works the glutes more.","Dritto contro lo schienale; un po' in avanti lavorano di più i glutei."]
+};
+/* esercizio o figura → gomiti, spalle, scapole, busto ("-" = indifferente) */
+var POS = { bench:"e45 sPress cBack bBench", closegrip:"e45s sPress cBack bBench", decline:"e45 sPress cBack bDecl", incline:"e45 sPress cBack bIncl", pushup:"e45 sHands cPush bLine", dips:"eDip sDips cStable bDips",
+  chestpress:"e45 sPad cBack bSeat", chestpress_close:"eTuck sPad cBack bSeat", chestpress_inc:"e45 sPad cBack bSeat", pecdeck:"eSoft sPad cBack bSeat", fly_db:"eSoft sPress cBack bBench", fly_inc:"eSoft sPress cBack bIncl", cable_fly:"eSoft sDown cBack bFwd10", cable_fly_low:"eSoft sDown cStable bUp",
+  ohp:"eOhp sOver cFree bUp", ohp_db:"eOhp sOver cFree bSeat", shoulder_machine:"eOhp sOver cFree bSeat", lateral:"eLat sDown cFree bLat", lateral_cable:"eLat sDown cFree bUp", lateral_machine:"eLat sDown cFree bSeat", front_raise:"eSoft sDown cFree bUp",
+  rear_fly:"eRear sDown cWide bPar", reverse_pec:"eRear sDown cWide bChest", facepull:"eFace sDown cFace bUp", upright_row:"eUpr sDown cFree bUp", shrug:"eStraight sShrug cUpS bUp",
+  curl:"eSide sStill cStable bUp", cable_curl:"eSide sStill cStable bUp", drag_curl:"eDrag sStill cStable bUp", incline_curl:"eBack sStill cSit bIncC", bayesian:"eBack sStill cStable bFwd10", preacher:"ePad sStill cStable bPreach", conc_curl:"eThigh sLevel - bConc", spider:"eHang sStill cStable bProne",
+  pushdown:"eSide sDown cStable bPush", oh_ext:"eUp sDown cFree bOhc", oh_ext_db:"eUp sDown cFree bSeat", skull:"eSkull sPress cStable bBench", kickback:"eKick sLevel cStable bPar", dips_machine:"eDip sDown cStable bSeat",
+  squat:"eBar sBar cShelf bSquat", goblet:"eTuck sDown cStable bSqUp", front_squat:"eFront sLevel cStable bSqUp", hack:"- sPadW cSit bLegP", legpress:"- sPadW cSit bLegP", legext:"- sPadW cSit bSeat", legcurl_lying:"- sDown - bLieP", legcurl_seated:"- sPadW cSit bSeat",
+  lunge:"eStraight sDown cStable bLunge", bulgarian:"eStraight sDown cStable bLunge", stepup:"eStraight sDown cStable bLunge", hipthrust:"- sDown cBench bHip", glute_bridge:"- sDown cFloor bBridge", kickback_cable:"- sLevel - bKickG", pullthrough:"eStraight sDown cStable bHinge",
+  rdl:"eStraight sDown cLats bHinge", deadlift:"eStraight sOverBar cLats bDead", abductor:"- - - bAbd", adductor:"- - - bSeat", calf:"- - - bCalf", calf_seated:"- - - bCalf",
+  cable_row:"eRowT sDown cRow bRowS", row_machine:"eRow sDown cRow bChest", row_bb:"eRow sDown cRow bRow45", tbar:"eRowT sDown cRow bRow45", row_db:"eRow sLevel cRow bPar", row_chest:"eRow sDown cRow bProne",
+  latpull:"ePull sHang cPull bLatp", pullup:"ePull sHang cPull bHang", pullover:"eSoft sDown cLats bPullo", hyper:"- sDown cStable bHyper", crunch:"eOpen sDown - bCrunch", cable_crunch:"eStill sDown - bCabC", plank:"eUnder sDown cPlank bLine", leg_raise:"- sHang cPull bLegR" };
+function figKey(ex, cat){ return (ex.lib && LIBM[ex.lib] ? (GYM_EX[ex.lib] || ex.lib) : GYM_CAT[cat] || "").split("::"); }
+/* le due viste della posizione: [lato, fronte] */
+function gymViews(ex, cat){
+  var q = figKey(ex, cat), d = (ex.lib && GYMVIEW[ex.lib]) || GYMVIEW[q[0]], one = gymFig(ex, cat);
+  if (!d || !one) return null;
+  var two = figParts(d.slice(2), q[1])[0];
+  return d.charAt(0)==="f" ? [one[0], two] : [two, one[0]];
+}
+function posCues(ex, cat){
+  var d = (ex.lib && POS[ex.lib]) || POS[figKey(ex, cat)[0]]; if (!d) return [];
+  return d.split(" ").map(function(k, i){ return k==="-" ? null : [t("cueL")[i], L([CUE[k]])[0]]; }).filter(Boolean);
 }
 
 /* ---------- mascotte: Bell, il kettlebell ---------- */
@@ -2020,14 +2256,15 @@ function todayHint(ex, ls){
   return t("sugMore", day.length, goal, fmtNum(top.kg));
 }
 function tipsHtml(f, ls){
-  var cat = exCat(f.ex, f.g), hint = todayHint(f.ex, ls), fig = gymFig(f.ex, cat), errs = errList(f.ex, cat);
+  var cat = exCat(f.ex, f.g), hint = todayHint(f.ex, ls), fig = gymFig(f.ex, cat), views = gymViews(f.ex, cat), cues = posCues(f.ex, cat), errs = errList(f.ex, cat);
   function ul(list){ return '<ul>'+list.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join("")+'</ul>'; }
   return '<details class="tips"><summary>'+I.bulb+'<span class="grow">'+t("howSetup")+'</span>'+I.down+'</summary><div class="tipsbody">'+
     (hint ? '<div class="hint"><span class="label">'+t("forToday")+'</span><p>'+esc(hint)+'</p></div>' : '')+
     '<div class="row between linkrow"><span class="grow">'+(f.ex.lib && LIBM[f.ex.lib] ? esc(t("tipsFor", libName(LIBM[f.ex.lib]))) : TIPS[cat] && cat.indexOf("g_")!==0 && cat!=="generic" ? "" : esc(t("notRecog")))+'</span>'+
       '<a class="btn btn-plain" href="#/x/'+f.g.id+'/'+f.ex.id+'">'+(f.ex.lib ? t("changeLink") : t("pickFromList"))+'</a></div>'+
-    (fig ? '<div>'+comic(fig.slice(0,2), t("figOf", exName(f.ex)), [1,2])+'</div><p class="figcap"><span>1 · '+t("figA")+'</span><span>2 · '+t("figB")+'</span></p>' : '')+
-    '<span class="label">'+t("howPos")+'</span>'+ul(L(TIPS[cat]||TIPS.generic))+
+    (views ? '<span class="label">'+t("figA")+'</span><div>'+comic(views, t("figPos", exName(f.ex)), ["s","f"])+'</div>' : '')+
+    (cues.length ? '<dl class="cues">'+cues.map(function(c){ return '<dt>'+c[0]+'</dt><dd>'+esc(c[1])+'</dd>'; }).join("")+'</dl>' : '')+
+    '<span class="label">'+t(fig ? "figB" : "howPos")+'</span>'+(fig ? '<div>'+comic(fig.slice(0,2), t("figOf", exName(f.ex)), [1,2])+'</div>' : '')+ul(L((f.ex.lib && TIPS_EX[f.ex.lib]) || TIPS[cat] || TIPS.generic))+
     (errs.length ? '<span class="label">'+t("errT")+'</span>'+(fig ? '<div class="errbox">'+comic([fig[2]], errs[0][LANG==="it"?1:0], ["x"])+ul(L(errs))+'</div>' : ul(L(errs))) : '')+
     '<span class="label">'+t("wrTitle")+'</span>'+ul(L(WR_TIPS))+'</div></details>';
 }
