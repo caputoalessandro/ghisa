@@ -167,8 +167,8 @@ textarea::placeholder{color:var(--muted);opacity:.6}
 .links{display:flex;flex-wrap:wrap;gap:10px}
 .links button{flex:1 1 140px}
 
-nav{position:sticky;bottom:0;display:flex;justify-content:space-around;align-items:center;padding:6px 12px calc(8px + env(safe-area-inset-bottom));background:var(--surface);border-top:var(--bw) solid var(--line);z-index:5}
-nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--text);font-weight:800;font-size:11px;text-transform:uppercase;letter-spacing:.05em;min-width:64px;padding:5px 6px;border:2px solid transparent;border-radius:0}
+nav{position:sticky;bottom:0;display:flex;justify-content:space-around;align-items:center;gap:2px;padding:6px 6px calc(8px + env(safe-area-inset-bottom));background:var(--surface);border-top:var(--bw) solid var(--line);z-index:5}
+nav a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;color:var(--text);font-weight:800;font-size:clamp(9.5px,2.75vw,11px);text-transform:uppercase;letter-spacing:0;flex:1 1 auto;min-width:0;padding:5px 2px;border:2px solid transparent;border-radius:0}
 nav a[aria-current="page"]{background:var(--nav-on);color:var(--nav-on-ink);border-color:var(--line)}
 .sticky-foot{position:sticky;bottom:0;padding:10px 16px calc(12px + env(safe-area-inset-bottom));background:var(--surface);border-top:var(--bw) solid var(--line)}
 .toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);opacity:0;background:var(--text);color:var(--bg);padding:10px 16px;border-radius:0;font-weight:800;transition:.2s;pointer-events:none;z-index:9;white-space:nowrap}
@@ -306,6 +306,24 @@ button.prow.custom{background:var(--hero);color:#111}
 .check input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--bad)}
 .lvltxt{margin:0;font-weight:700;font-size:15px;line-height:1.4}
 .disc{font-size:13px;margin:0}
+/* sezione fisioterapia: figura con le zone toccabili, filtri e lista */
+.fmap{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,136px) minmax(0,1fr);gap:8px;align-items:stretch}
+.fcol{display:flex;flex-direction:column;justify-content:space-around;gap:8px}
+.fcol button{border:var(--bw) solid var(--line);border-radius:0;padding:6px 4px;background:var(--surface);color:var(--text);font-weight:800;font-size:14px;line-height:1.15;min-height:56px}
+.fcol button span{display:block;font-family:var(--f-mono);font-size:12px;font-weight:700;margin-top:2px}
+.fcol button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.fbody{display:block;width:100%;height:auto;background:#BDF3F7;border:var(--bw) solid var(--line)}
+.fbody g{cursor:pointer}
+.fzone{scroll-margin-top:12px}
+.fchips{display:flex;flex-wrap:wrap;gap:8px}
+.fchips button{border:2px solid var(--line);border-radius:0;background:var(--surface);color:var(--text);font-weight:800;font-size:13.5px;padding:6px 10px;min-height:40px}
+.fchips button[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+.fthumb{width:58px;height:68px;flex:none;border:2px solid var(--line);display:block}
+.frow{padding:7px 10px 7px 7px}
+.fstar{color:var(--m-pink);flex:none}
+.fsug{width:100%;text-align:left;font:inherit;cursor:pointer}
+.fsug .label,.fsug b{display:block}
+.fsug svg{position:relative;z-index:1}
 /* calendario */
 .cal{gap:10px}
 .cal h2{text-align:center;flex:1}
@@ -368,6 +386,9 @@ var SEED2 = "SPALLE\nCavo - 4kg - 16\nLateral raise manubri — 12kg - 8 scarse\
 var SEED = "SPALLE\nMilitarypress — 9kg - 7\nCavo - 4kg - 16\nLateral raise manubri — 12kg - 8 scarse\nMacchina - 50kg - 7\n\nBICIPITI\nBilanciere curl — 6kg - 6\nHummer curl - 18kg - 5\nPanca Scott — 11kg - 8 scarse\nIncline dumbbell curl — 10KG - 10\n\nPETTO\nPanca piana- 22,5 kg - 4\nChest press - 27,5kg - 12\nChest inclined - 20kg - 9\nPanca inclined - 17,5kg - 5\nPec dek - 45kg-12\n\nTRICIPITI\nClose grip bench press - 18kg - 8\nCable overhead triceps extension -18kg - 12\nCable triceps pushdown (basso) — 18kg - 17\n\nGAMBE\nSquat - 15kg - 10\nHip trust macchina cavo - 80kg - 10\nHip trust dischi - 35kg - 10";
 
 var I = {
+  heart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20l-8-8a5 5 0 0 1 8-6 5 5 0 0 1 8 6z"/><path d="M12 9v6M9 12h6"/></svg>',
+  star:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.7l6.2-.9z"/></svg>',
+  starOn:'<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.7l6.2-.9z"/></svg>',
   back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
   plus:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
   minus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg>',
@@ -455,6 +476,12 @@ en: {
   figKey:"In the drawings, 1 is the starting position and 2 the movement. The dashed red circle shows the area that works or stretches; a pink arrow is your push, a white one the resistance.",
   figT:{top:"seen from above", front:"seen from the front", pu:"palm up", pd:"palm down", tu:"thumb up"},
   whichSpot:"Where exactly?", spotSkip:"Optional: it helps me choose the right exercises.",
+  tabPhys:"Physio", fT:"Physiotherapy", fSearch:"Search: neck, stretch, band…", fWhere:"Tap the area", fKind:"Type", fAllK:"All", fClear:"Clear area",
+  fHere:"Best for this spot", fOthers:"Others for this area", fHid1:"{0} exercise hidden: not suitable for this spot.", fHidN:"{0} exercises hidden: not suitable for this spot.",
+  fNone:"No exercises found. Try another word, or remove a filter.", fNoneLvl:"No exercises with these filters.", fFound1:"{0} result", fFoundN:"{0} results",
+  fForYou:"For your reported pain", fMine:"My exercises", fSave:"Add to my exercises", fSaved:"In my exercises", fAdded:"Added to my exercises", fRemoved:"Removed from my exercises",
+  fGood:"Best for", fAvoid:"Avoid if it hurts", fPain:"Pain level", fPain1:"only if mild", fPain2:"up to moderate", fPain3:"even if strong, without increasing it",
+  fPick:"Pick 3 or 4, once a day, starting with one or two sets.", fPrev:"Previous", fPos:"{0} of {1}", fAll:"All exercises for this area", fRed:"Get checked before doing exercises for this area.", fDose:"How much",
   physioT:"Physio exercises", phWatch:"Watch out", phMore:"Show other exercises", phk:{mob:"Mobility", iso:"Isometric", ctl:"Control", stretch:"Stretch", str:"Strength"},
   physioHow1:"Once a day, about 10 minutes. Skip the ones that don't feel right. Tap an exercise to see how to do it.",
   physioHow2:"Once a day, slowly and with little or no weight. Start with one or two sets. Tap an exercise to see how to do it.",
@@ -535,6 +562,12 @@ it: {
   figKey:"Nei disegni 1 è la partenza e 2 il movimento. Il cerchio rosso tratteggiato è la zona che lavora o che si allunga; la freccia rosa è la tua spinta, quella bianca la resistenza.",
   figT:{top:"visto dall'alto", front:"visto di fronte", pu:"palmo in su", pd:"palmo in giù", tu:"pollice in su"},
   whichSpot:"Dove di preciso?", spotSkip:"Facoltativo: mi aiuta a scegliere gli esercizi giusti.",
+  tabPhys:"Fisio", fT:"Fisioterapia", fSearch:"Cerca: collo, elastico…", fWhere:"Tocca la zona", fKind:"Tipo", fAllK:"Tutti", fClear:"Togli la zona",
+  fHere:"Più adatti a questo punto", fOthers:"Altri per questa zona", fHid1:"{0} esercizio nascosto: non adatto a questo punto.", fHidN:"{0} esercizi nascosti: non adatti a questo punto.",
+  fNone:"Nessun esercizio trovato. Prova un'altra parola o togli un filtro.", fNoneLvl:"Nessun esercizio con questi filtri.", fFound1:"{0} risultato", fFoundN:"{0} risultati",
+  fForYou:"Per il dolore che hai segnalato", fMine:"I miei esercizi", fSave:"Aggiungi ai miei esercizi", fSaved:"Nei miei esercizi", fAdded:"Aggiunto ai tuoi esercizi", fRemoved:"Tolto dai tuoi esercizi",
+  fGood:"Più adatto per", fAvoid:"Da evitare se fa male", fPain:"Con dolore", fPain1:"solo se lieve", fPain2:"fino a moderato", fPain3:"anche forte, se non lo aumenta",
+  fPick:"Scegline 3 o 4, una volta al giorno, cominciando con una o due serie.", fPrev:"Precedente", fPos:"{0} di {1}", fAll:"Tutti gli esercizi per questa zona", fRed:"Fatti visitare prima di fare esercizi per questa zona.", fDose:"Quanto",
   physioT:"Esercizi di fisioterapia", phWatch:"Attenzione", phMore:"Mostra altri esercizi", phk:{mob:"Mobilità", iso:"Isometrico", ctl:"Controllo", stretch:"Allungamento", str:"Rinforzo"},
   physioHow1:"Una volta al giorno, circa 10 minuti. Salta quelli che non ti convincono. Tocca un esercizio per vedere come si fa.",
   physioHow2:"Una volta al giorno, lentamente e con poco o nessun peso. Comincia con una o due serie. Tocca un esercizio per vedere come si fa.",
@@ -1475,6 +1508,8 @@ function physioFor(p){
   mix(pool.filter(hit)); mix(pool.filter(function(x){ return !hit(x); }));
   return out;
 }
+function phBody(x){ var i = LANG==="it"?1:0;
+  return figSvg(x.id, x.n[i])+'<ol>'+x.s.map(function(s){ return '<li>'+esc(s[i])+'</li>'; }).join("")+'</ol><div class="hint"><span class="label">'+t("phWatch")+'</span><p>'+esc(x.w[i])+'</p></div>'; }
 var PHP = { id:null, from:0 };
 function physioHtml(p){
   var i = LANG==="it"?1:0, all = physioFor(p), from = PHP.id===p.id ? PHP.from : 0;
@@ -1482,9 +1517,9 @@ function physioHtml(p){
   return '<section class="physio" id="physio"><h2 class="title-m">'+t("physioT")+'</h2>'+
     '<p class="muted">'+esc(t("physioHow"+p.level))+' '+esc(t("figKey"))+'</p>'+
     shown.map(function(x){
-      return '<details class="tips phx"><summary><span class="grow"><span class="label">'+t("phk")[x.k]+'</span><b>'+esc(x.n[i])+'</b><span class="mono phd">'+esc(x.d[i])+'</span></span>'+I.down+'</summary><div class="tipsbody">'+figSvg(x.id, x.n[i])+'<ol>'+
-        x.s.map(function(s){ return '<li>'+esc(s[i])+'</li>'; }).join("")+'</ol><div class="hint"><span class="label">'+t("phWatch")+'</span><p>'+esc(x.w[i])+'</p></div></div></details>'; }).join("")+
+      return '<details class="tips phx"><summary><span class="grow"><span class="label">'+t("phk")[x.k]+'</span><b>'+esc(x.n[i])+'</b><span class="mono phd">'+esc(x.d[i])+'</span></span>'+I.down+'</summary><div class="tipsbody">'+phBody(x)+'</div></details>'; }).join("")+
     (all.length>PH_N ? '<button class="btn btn-plain" data-act="phmore" data-id="'+p.id+'">'+t("phMore")+'</button>' : '')+
+    '<button class="btn btn-plain" data-act="fsug" data-id="'+p.id+'">'+I.heart+t("fAll")+'</button>'+
     '<p class="muted">'+esc(t("physioStop"))+'</p></section>';
 }
 
@@ -2151,7 +2186,7 @@ var draft = {};
 function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("on"); clearTimeout(toast._t); toast._t=setTimeout(function(){t.classList.remove("on");},1800); }
 function navBar(cur){
   function a(h,k,ic,l){ return '<a data-tab href="'+h+'"'+(cur===k?' aria-current="page"':'')+'>'+ic+l+'</a>'; }
-  return '<nav>'+a("#/","home",I.dumb,t("tabTrain"))+a("#/c","cal",I.cal,t("tabCal"))+a("#/p","prog",I.chart,t("tabProg"))+a("#/n","note",I.note,t("tabNotes"))+'</nav>';
+  return '<nav>'+a("#/","home",I.dumb,t("tabTrain"))+a("#/c","cal",I.cal,t("tabCal"))+a("#/p","prog",I.chart,t("tabProg"))+a("#/f","phys",I.heart,t("tabPhys"))+a("#/n","note",I.note,t("tabNotes"))+'</nav>';
 }
 function topBack(href, right){ return '<div class="row between"><a class="iconbtn" data-back href="'+href+'" aria-label="'+t("back")+'">'+I.back+'</a>'+(right||"")+'</div>'; }
 
@@ -2771,6 +2806,105 @@ function vAdv(id){
     '</main><div class="sticky-foot"><a class="btn btn-ink" data-back href="'+(parentOf(curHash())||"#/")+'">'+t("done")+'</a></div>';
 }
 
+/* ---------- sezione fisioterapia: tutti gli esercizi, per zona, punto, dolore e tipo ---------- */
+var FF = { area:null, spot:null, level:1, kind:null, q:"" };
+var PHM = {};   /* id → { x: esercizio, a: zona } */
+AREAS.forEach(function(a){ PHYSIO[a].forEach(function(x){ PHM[x.id] = { x:x, a:a }; }); });
+function favs(){ return (S.phfav||[]).filter(function(id){ return PHM[id]; }); }
+/* filtri senza il tipo: con una zona vale lo stesso ordine dei consigli sui dolori */
+function fPool(){ return FF.area ? physioFor(FF) : AREAS.reduce(function(o, a){ return o.concat(PHYSIO[a]); }, []); }
+function fList(){ return fPool().filter(function(x){ return !FF.kind || x.k===FF.kind; }); }
+/* ricerca su tutto il catalogo, nelle due lingue: ogni parola deve comparire in nome, zona, punto o tipo */
+function fSearch(q){
+  var ws = q.split(/\s+/).map(norm).filter(Boolean);
+  return Object.keys(PHM).map(function(k){ return PHM[k]; }).filter(function(m){
+    var hay = [m.x.n.join(" ")].concat(["en","it"].map(function(l){ return STR[l].areas[m.a]+" "+STR[l].phk[m.x.k]; }), m.x.sp.map(function(s){ return SPOTS[m.a][s].join(" "); })).join(" ").split(/[\s\/]+/).map(norm);
+    return ws.every(function(w){ return hay.some(function(h){ return h.indexOf(w)===0; }); });
+  }).map(function(m){ return m.x; });
+}
+/* elenco in cui ci si muove con precedente / successivo dalla scheda dell'esercizio */
+function fCurrent(){ return FF.q.trim() ? fSearch(FF.q) : FF.src==="fav" ? favs().map(function(id){ return PHM[id].x; }) : fList(); }
+function fRow(x, tag, src){
+  var i = LANG==="it"?1:0;
+  return '<a class="erow frow" href="#/f/'+x.id+'" data-fsrc="'+(src||"")+'"><svg class="fthumb" viewBox="0 0 120 140" aria-hidden="true"><rect width="120" height="140" fill="#BDF3F7"/>'+scene(figParts(FIGS[x.id])[1])+'</svg>'+
+    '<span class="grow"><span class="label">'+(tag ? esc(t("areas")[PHM[x.id].a])+' · ' : '')+t("phk")[x.k]+'</span><span class="ename" style="display:block">'+esc(x.n[i])+'</span><span class="mono esub">'+esc(x.d[i])+'</span></span>'+
+    (favs().indexOf(x.id)>=0 ? '<span class="fstar">'+I.starOn+'</span>' : '')+'</a>';
+}
+function fRows(l, tag, src){ return '<div class="list">'+l.map(function(x){ return fRow(x, tag, src); }).join("")+'</div>'; }
+/* figura vista di spalle: si vedono tutte le zone, bassa schiena compresa */
+function fBody(){
+  function ln(p, w, c){ return '<polyline points="'+p+'" fill="none" stroke="#111" stroke-width="'+(w+5)+'" stroke-linejoin="miter"/><polyline points="'+p+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linejoin="miter"/>'; }
+  function two(f){ return f+'<g transform="translate(150 0) scale(-1 1)">'+f+'</g>'; }
+  var st = ' stroke="#111" stroke-width="2.6"';
+  var spots = { neck:[[75,43]], shoulder:[[42,58],[108,58]], elbow:[[27,97],[123,97]], wrist:[[20,128],[130,128]], lowback:[[75,110]], knee:[[60,177],[90,177]] };
+  return '<svg class="fbody" viewBox="0 0 150 230" aria-hidden="true">'+
+    two(ln("42,57 27,97 19,136", 10, DC.k)+ln("42,57 34,78", 13, DC.t)+'<rect x="11" y="131" width="15" height="14" fill="'+DC.k+'"'+st+'/>'+
+      ln("61,154 60,177 59,212", 13, DC.k)+ln("59,194 59,212", 13, DC.w)+'<rect x="46" y="209" width="24" height="12" fill="'+DC.p+'"'+st+'/>')+
+    '<rect x="67" y="34" width="16" height="18" fill="'+DC.k+'"'+st+'/>'+
+    '<path d="M38 50H112L99 124H51Z" fill="'+DC.t+'"'+st+'/><path d="M75 62V94M58 66L64 84M92 66L86 84" stroke="#111" stroke-width="2.4" fill="none"/>'+
+    '<path d="M51 120H99L103 160H79L75 144L71 160H47Z" fill="'+DC.y+'"'+st+'/>'+
+    '<path d="M66 6H84L90 12V36H60V12Z" fill="#111"/><rect x="58" y="16" width="34" height="8" fill="'+DC.p+'"'+st+'/>'+
+    AREAS.map(function(a){ var on = FF.area===a;
+      return '<g data-act="farea" data-v="'+a+'">'+spots[a].map(function(c){
+        return '<circle cx="'+c[0]+'" cy="'+c[1]+'" r="15" fill="transparent"/><circle cx="'+c[0]+'" cy="'+c[1]+'" r="'+(on?11:7)+'" fill="'+(on?DC.r:"#fff")+'" stroke="#111" stroke-width="2.6"/>'; }).join("")+'</g>'; }).join("")+'</svg>';
+}
+function fResults(){
+  if (FF.q.trim()){ var hits = fSearch(FF.q);
+    return hits.length ? '<h2 class="title-m">'+tn(hits.length,"fFound1","fFoundN")+'</h2>'+fRows(hits, true) : '<div class="empty">'+t("fNone")+'</div>'; }
+  var from = daysAgo(21), rep = (S.pains||[]).filter(function(p){ return p.date>=from && PHYSIO[p.area]; }).sort(function(a,b){ return b.t-a.t; });
+  var last = rep[0], red = FF.area && rep.some(function(p){ return p.red && p.area===FF.area; });
+  function areaBtn(a){ return '<button data-act="farea" data-v="'+a+'" aria-pressed="'+(FF.area===a)+'">'+t("areas")[a]+'<span>'+PHYSIO[a].length+'</span></button>'; }
+  function chip(act, v, on, l){ return '<button data-act="'+act+'" data-v="'+v+'" aria-pressed="'+on+'">'+esc(l)+'</button>'; }
+  var out = "", pool = fPool(), list = fList(), mine = favs();
+  if (last && !FF.area && !last.red) out += '<button class="bkcard fsug" data-act="fsug" data-id="'+last.id+'"><span class="row"><span class="grow"><span class="label" style="color:#111">'+t("fForYou")+'</span><b>'+esc(t("areas")[last.area]+(last.spot?" · "+spotName(last.area,last.spot):"")+" · "+t("lvl"+last.level))+'</b></span></span></button>';
+  out += '<section class="opt"><h2 class="title-m">'+t("fWhere")+'</h2><div class="fmap"><div class="fcol">'+["neck","shoulder","elbow"].map(areaBtn).join("")+'</div>'+fBody()+'<div class="fcol">'+["wrist","lowback","knee"].map(areaBtn).join("")+'</div></div></section>';
+  if (FF.area){
+    out += '<div class="row between fzone" id="fzone"><h2 class="title-l">'+t("areas")[FF.area]+'</h2><button class="iconbtn" data-act="farea" data-v="'+FF.area+'" aria-label="'+t("fClear")+'">'+I.x+'</button></div>'+
+      (red ? '<div class="alert">'+I.zap+'<p>'+esc(t("redFlag"))+' '+esc(t("fRed"))+'</p></div>' : '')+
+      '<section class="opt"><span class="label">'+t("whichSpot")+'</span><div class="fchips" role="group" aria-label="'+t("whichSpot")+'">'+Object.keys(SPOTS[FF.area]).map(function(k){ return chip("fspot", k, FF.spot===k, spotName(FF.area,k)); }).join("")+'</div></section>'+
+      '<section class="opt"><span class="label">'+t("howBad")+'</span><div class="fchips" role="group" aria-label="'+t("howBad")+'">'+[1,2,3].map(function(l){ return chip("flvl", l, FF.level===l, t("lvl"+l)); }).join("")+'</div></section>';
+  }
+  out += '<section class="opt"><span class="label">'+t("fKind")+'</span><div class="fchips" role="group" aria-label="'+t("fKind")+'">'+chip("fkind", "", !FF.kind, t("fAllK")+" "+pool.length)+
+    PH_KINDS.map(function(k){ var n = pool.filter(function(x){ return x.k===k; }).length; return n ? chip("fkind", k, FF.kind===k, t("phk")[k]+" "+n) : ""; }).join("")+'</div></section>';
+  if (FF.area){
+    var here = list.filter(function(x){ return FF.spot && x.sp.indexOf(FF.spot)>=0; }), rest = list.filter(function(x){ return here.indexOf(x)<0; });
+    var hid = PHYSIO[FF.area].filter(function(x){ return FF.spot && x.no && x.no.indexOf(FF.spot)>=0; }).length;
+    out += '<p class="muted disc">'+esc(FF.level===3 ? t("lvlTxt3") : t("fPick"))+'</p>'+
+      (here.length ? '<h2 class="title-m">'+t("fHere")+'</h2>'+fRows(here) : '')+
+      (rest.length ? (FF.spot ? '<h2 class="title-m">'+t("fOthers")+'</h2>' : '')+fRows(rest) : '')+
+      (list.length ? '' : '<div class="empty">'+t("fNoneLvl")+'</div>')+
+      (hid ? '<p class="muted disc">'+tn(hid,"fHid1","fHidN")+'</p>' : '');
+  } else {
+    function block(key, name, l, src){ if (!l.length) return ""; var open = !!MVOPEN["f:"+key];
+      return '<button class="mvhead" style="--gc:var(--m-pink)" data-act="mvtog" data-id="f:'+key+'" aria-expanded="'+open+'"><i></i><b>'+esc(name)+'</b><span class="mono">'+l.length+'</span>'+I.down+'</button>'+(open ? '<div class="mvbody" style="--gc:var(--m-pink)">'+fRows(l, !!src, src)+'</div>' : ''); }
+    out += '<div class="list">'+block("fav", t("fMine"), mine.map(function(id){ return PHM[id].x; }), "fav")+
+      AREAS.map(function(a){ return block(a, t("areas")[a], list.filter(function(x){ return PHM[x.id].a===a; })); }).join("")+'</div>';
+  }
+  return out;
+}
+function vPhysio(){
+  return '<main><div class="row between" style="align-items:flex-end"><div class="grow"><span class="label">'+tn(Object.keys(PHM).length,"ex1","exN")+'</span><h1 class="title-l">'+t("fT")+'</h1></div>'+bellSay("nurse",72,"")+'</div>'+
+    '<div class="field"><input id="fq" type="search" autocomplete="off" placeholder="'+t("fSearch")+'" aria-label="'+t("fSearch")+'" value="'+esc(FF.q)+'"></div>'+
+    '<div id="fres" style="display:flex;flex-direction:column;gap:14px">'+fResults()+'</div>'+
+    '<a class="btn btn-plain btn-nurse" href="#/pain">'+bell("nurse",44)+t("reportPain")+'</a>'+
+    '<p class="muted disc">'+esc(t("physioStop"))+' '+esc(t("disclaimer"))+'</p></main>'+navBar("phys");
+}
+function vPhysioEx(id){
+  var m = PHM[id]; if (!m) return vPhysio();
+  var x = m.x, i = LANG==="it"?1:0, fav = favs().indexOf(id)>=0, l = fCurrent(), n = l.indexOf(x);
+  if (n<0){ l = PHYSIO[m.a]; n = l.indexOf(x); }
+  function names(ks){ return ks.map(function(k){ return spotName(m.a, k); }).join(", "); }
+  function step(y, lab){ return y ? '<button class="btn btn-plain" data-act="fstep" data-v="'+y.id+'">'+lab+'</button>' : '<button class="btn btn-plain" disabled>'+lab+'</button>'; }
+  return '<main>'+topBack("#/f", '<span class="chip">'+t("fPos", n+1, l.length)+'</span>')+
+    '<div><span class="label">'+esc(t("areas")[m.a])+' · '+t("phk")[x.k]+'</span><h1 class="title-l">'+esc(x.n[i])+'</h1><span class="exalt">'+esc(x.n[1-i])+'</span></div>'+
+    '<section class="tips"><div class="tipsbody">'+phBody(x)+'</div></section>'+
+    '<section class="logcard"><dl class="cues"><dt>'+t("fDose")+'</dt><dd>'+esc(x.d[i])+'</dd><dt>'+t("fGood")+'</dt><dd>'+esc(names(x.sp))+'</dd>'+
+      (x.no ? '<dt>'+t("fAvoid")+'</dt><dd>'+esc(names(x.no))+'</dd>' : '')+'<dt>'+t("fPain")+'</dt><dd>'+t("fPain"+x.mx)+'</dd></dl></section>'+
+    '<button class="btn '+(fav?"btn-plain":"btn-accent")+'" data-act="ffav" data-v="'+id+'" aria-pressed="'+fav+'">'+(fav?I.starOn:I.star)+t(fav?"fSaved":"fSave")+'</button>'+
+    '<div class="grid2">'+step(l[n-1], t("fPrev"))+step(l[n+1], t("next"))+'</div>'+
+    '<p class="muted disc">'+esc(t("figKey"))+' '+esc(t("physioStop"))+'</p></main>';
+}
+
 function vSettings(){
   var th = curTheme();
   function opt(act,v,cur,l){ return '<button data-act="'+act+'" data-v="'+v+'" aria-pressed="'+(cur===v)+'">'+l+'</button>'; }
@@ -2799,6 +2933,7 @@ function route(){
   else if (h[0]==="d") html = h[2]==="add" ? vDayAdd(h[1]) : vDay(h[1]);
   else if (h[0]==="pain") html = vPain(h[1]);
   else if (h[0]==="adv") html = vAdv(h[1]);
+  else if (h[0]==="f") html = h[1] ? vPhysioEx(h[1]) : vPhysio();
   else if (h[0]==="x") html = vPick(h[1], h[2]);
   else html = vHome();
   app.innerHTML = html;
@@ -2827,6 +2962,8 @@ function parentOf(h){
   if (p[0]==="pain") return p[1] && findEx(p[1]) ? "#/e/"+p[1] : "#/";
   /* i consigli si aprono da più posti (esercizio, segnalazioni, calendario): si torna da dove si è venuti */
   if (p[0]==="adv"){ var pv = STACK[STACK.length-2]; return pv && pv!==h ? pv : "#/pain"; }
+  /* dalla scheda alla lista; la lista si apre anche dai consigli su un dolore */
+  if (p[0]==="f"){ var fv = STACK[STACK.length-2]; return p[1] ? "#/f" : fv && /^#\/adv\//.test(fv) ? fv : "#/"; }
   if (p[0]==="g" || p[0]==="p" || p[0]==="n" || p[0]==="s" || p[0]==="c") return "#/";
   return null;
 }
@@ -2872,7 +3009,10 @@ function readDraft(){
   return draft[id];
 }
 
+/* il tipo scelto resta solo se con gli altri filtri c'è ancora qualcosa */
+function fKindOk(){ if (FF.kind && !fList().length) FF.kind = null; }
 app.addEventListener("click", function(e){
+  var fr = e.target.closest("[data-fsrc]"); if (fr) FF.src = fr.getAttribute("data-fsrc");
   var b = e.target.closest("[data-act]"); if (!b) return;
   var act = b.getAttribute("data-act"), id = b.getAttribute("data-id"), d;
   if (act==="lang"){ LANG = b.getAttribute("data-v"); try { localStorage.setItem("ghisa-lang", LANG); } catch(err){} document.documentElement.lang = LANG; GREETS = t("greets"); GREET = GREETS[Math.floor(Math.random()*GREETS.length)]; rerender(true); }
@@ -2881,6 +3021,15 @@ app.addEventListener("click", function(e){
   else if (act==="pspot"){ var ps = b.getAttribute("data-v"); PF.spot = PF.spot===ps ? null : ps; rerender(true); }
   else if (act==="phmore"){ var pp = S.pains.filter(function(x){ return x.id===id; })[0]; if (!pp) return;
     var nx = (PHP.id===id ? PHP.from : 0)+PH_N; PHP = { id:id, from: nx<physioFor(pp).length ? nx : 0 }; rerender(true); document.getElementById("physio").scrollIntoView(); }
+  else if (act==="farea"){ var fa = b.getAttribute("data-v"), same = FF.area===fa; FF.area = same ? null : fa; FF.spot = null; FF.level = 1; fKindOk(); rerender(true);
+    var fz = document.getElementById("fzone"); if (fz) fz.scrollIntoView(); }
+  else if (act==="fspot"){ var fs = b.getAttribute("data-v"); FF.spot = FF.spot===fs ? null : fs; fKindOk(); rerender(true); }
+  else if (act==="flvl"){ FF.level = +b.getAttribute("data-v"); fKindOk(); rerender(true); }
+  else if (act==="fkind"){ var fk = b.getAttribute("data-v"); FF.kind = fk && FF.kind!==fk ? fk : null; rerender(true); }
+  else if (act==="fsug"){ var fp = S.pains.filter(function(x){ return x.id===id; })[0]; if (!fp) return;
+    FF = { area:fp.area, spot:fp.spot||null, level:fp.level, kind:null, q:"" }; if (curHash()==="#/f"){ rerender(true); document.getElementById("fzone").scrollIntoView(); } else go("#/f"); }
+  else if (act==="fstep") go("#/f/"+b.getAttribute("data-v"), true);
+  else if (act==="ffav"){ var ff = b.getAttribute("data-v"), fl = favs(), had = fl.indexOf(ff)>=0; S.phfav = had ? fl.filter(function(x){ return x!==ff; }) : fl.concat(ff); save(); toast(t(had?"fRemoved":"fAdded")); rerender(true); }
   else if (act==="pmode"){ PF.mode = b.getAttribute("data-v"); if (PF.mode==="ex" && !PF.exId){ var fe = S.groups.filter(function(g){return g.exercises.length;})[0]; PF.exId = fe ? fe.exercises[0].id : null; } rerender(true); }
   else if (act==="plvl"){ PF.level = +b.getAttribute("data-v"); rerender(true); }
   else if (act==="savePain"){ if (!PF.area) return;
@@ -2944,6 +3093,7 @@ app.addEventListener("click", function(e){
 app.addEventListener("input", function(e){
   if (e.target.id==="note"){ noteText = e.target.value; refreshPreview(); }
   else if (e.target.id==="xq"){ XQ = e.target.value; var xh = curHash().split("/"), xl = document.getElementById("xlist"); if (xl) xl.innerHTML = pickRows(xh[2], xh[3], XQ); }
+  else if (e.target.id==="fq"){ FF.q = e.target.value; document.getElementById("fres").innerHTML = fResults(); }
   else if (e.target.id==="ndate"){ noteDate = e.target.value || today(); refreshPreview(); }
 });
 app.addEventListener("change", function(e){
