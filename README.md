@@ -24,3 +24,7 @@ Funziona interamente nel browser: niente server, niente account. I dati restano 
 ## Spostare i dati
 
 I dati sono legati all'indirizzo da cui apri l'app. Per portarli da un'altra versione: **Notes → Export backup** nella vecchia, poi **Notes → Restore backup** nella nuova.
+
+## Visite
+
+Le visite sono contate con [GoatCounter](https://www.goatcounter.com/), senza cookie. I dati dell'app non vengono inviati.
